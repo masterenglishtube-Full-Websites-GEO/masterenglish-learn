@@ -65,7 +65,7 @@
   <div id="intro">
     <h1>أين تتوقف الإنجليزية في اجتماعاتك؟</h1>
     <p class="sub">أسئلة قصيرة (حوالي ٥ دقائق) تكشف أين تتوقف الإنجليزية في عملك، ولماذا. وفي النهاية، جواب واضح: هل Executive English Core مناسب لك؟</p>
-    <button class="qz-btn" id="start">ابدأ</button>
+    <button class="qz-btn" id="start">لنبدأ</button>
   </div>
 
   <div id="flow" hidden>
@@ -109,7 +109,7 @@
       c: "هذا من أكثر ما نراه عند أصحاب الخبرة، وليس ضعفاً في اللغة. السبب أن الدماغ يقوم بثلاث مهام في الثانية نفسها: يفكر بالعربية، ويترجم، ويراقب القواعد. وهذا بالضبط ما نعالجه في <strong>الدرس الأول</strong>.",
       d: "التوقف حين يأتي دورك سببه أن الدماغ يفكر بالعربية ويترجم ويراقب القواعد في اللحظة نفسها" },
     { id: "fast", t: "أتكلم بسرعة، فيخرج كلامي متوتراً", l: 1,
-      c: "السرعة تبدو طلاقة من الداخل، وتُسمَع توتراً من الخارج. وغالباً هي محاولة لإخفاء الترجمة التي تحدث في الرأس. هذا ما نعالجه في <strong>الدرس الأول</strong>.",
+      c: "السرعة تبدو طلاقة من الداخل، وتُسمَع توتراً من الخارج. وغالباً هي محاولة لإخفاء الترجمة التي تحدث في الرأس. ومحاولة التمهّل وحدها لا تكفي: يعود التوقف مكان السرعة. هذا ما نعالجه في <strong>الدرس الأول</strong>.",
       d: "السرعة في الكلام محاولة لإخفاء الترجمة التي تحدث في الرأس، فتُسمَع توتراً" },
     { id: "long", t: "أطيل في المقدمة قبل أن أصل للنقطة", l: 2,
       c: "هذه عادة من بلاغتنا العربية: نبني الكلام حتى نصل للنقطة. في بيئة عمل دولية، المستمع يتوقف عن التركيز قبل أن يصل إليها. هذا ما نعالجه في <strong>الدرس الثاني</strong>.",
@@ -127,24 +127,24 @@
       c: "انتظار الدور احترام في ثقافتنا. في اجتماع دولي، من ينتظر دوره قد لا يأتيه الدور. هذا ما نعالجه في <strong>الدرس السادس</strong>.",
       d: "الاختفاء في الاجتماع سببه انتظار الدور، وهو احترام عندنا، لكن الدور في الاجتماع الدولي لا يأتي وحده" },
     { id: "email", t: "الإيميلات تأخذ مني وقتاً طويلاً", l: 7,
-      c: "المقدمات المهذبة الطويلة تُقرأ عندهم حشواً، فيضيع الطلب في وسط الرسالة. هذا ما نعالجه في <strong>الدرس السابع</strong>.",
+      c: "الوقت يضيع لأننا نترجم مجاملة عربية إلى صياغة رسمية طويلة، فيظن القارئ أن الأمر غير عاجل ويؤجل الرد، أو لا يرد. هذا ما نعالجه في <strong>الدرس السابع</strong>.",
       d: "الإيميل الطويل يضيع فيه الطلب لأن المقدمات المهذبة تُقرأ عندهم حشواً" },
-    { id: "present", t: "العروض التقديمية أمام الإدارة", l: 8,
-      c: "حين تتكلم الشريحة أكثر من المتكلم، تنتقل السيطرة إلى الشاشة. هذا ما نعالجه في <strong>الدرس الثامن</strong>.",
+    { id: "present", t: "في العروض أمام الإدارة، أعتمد على الشرائح وأفقد السيطرة", l: 8,
+      c: "حين نخاف التوقف، نجعل الشريحة تحمينا، فينشغل الحضور بقراءتها وتنتقل القيادة إلى الشاشة. هذا ما نعالجه في <strong>الدرس الثامن</strong>.",
       d: "في العرض أمام الإدارة، حين تتكلم الشريحة أكثر من المتكلم تنتقل السيطرة إلى الشاشة" }
   ];
 
   // A7 level check: 6 B1/B2 work-context items from the placement test. Right answers are never shown.
   var LEVEL = [
-    { q: "I've been working here ___ five years.", o: ["for", "since", "during", "from"], a: 0, lv: "B1" },
+    { q: "ماذا يطلب الكاتب؟", en: "Just following up on the revised figures. Could you send them by end of day?", o: ["أن تُرسَل الأرقام المعدّلة اليوم", "أن تُراجَع الأرقام غداً", "أن يتابع العميل بنفسه", "أن تُلغى الأرقام القديمة"], a: 0, lv: "B1", ar: true },
     { q: "The meeting was ___ because the manager was sick.", o: ["called off", "called on", "called up", "called in"], a: 0, lv: "B1" },
-    { q: "أي جملة صحيحة؟", o: ["She suggested going to the cinema.", "She suggested to go to the cinema.", "She suggested us to go to the cinema.", "She suggested go to the cinema."], a: 0, lv: "B1" },
-    { q: "🔊 استمع إلى السؤال، ثم اختر معناه.", audio: "assets/audio/test/go-over-that-point.mp3", say: "Could you go over that point again?", o: ["هل يمكنك شرح هذه النقطة مرة أخرى؟", "هل يمكنك تجاوز هذه النقطة؟", "هل ذهبت إلى هناك مرة أخرى؟", "هل انتهيت من هذه النقطة؟"], a: 0, lv: "B2", ar: true },
+    { q: "ماذا يريد المتحدث؟", en: "Could we push the call to Thursday? Something came up.", o: ["تأجيل المكالمة إلى الخميس", "تقديم المكالمة إلى اليوم", "إلغاء المكالمة نهائياً", "إضافة شخص إلى المكالمة"], a: 0, lv: "B1", ar: true },
+    { q: "🔊 ما معنى هذا السؤال؟", audio: "assets/audio/test/go-over-that-point.mp3", say: "Could you go over that point again?", o: ["هل يمكنك شرح هذه النقطة مرة أخرى؟", "هل يمكنك تجاوز هذه النقطة؟", "هل ذهبت إلى هناك مرة أخرى؟", "هل انتهيت من هذه النقطة؟"], a: 0, lv: "B2", ar: true },
     { q: "The new policy had a significant ___ on sales.", o: ["impact", "affect", "effect to", "influence at"], a: 0, lv: "B2" },
     { q: "By the time we arrived, the meeting ___.", o: ["had already started", "has already started", "already started", "was already start"], a: 0, lv: "B2" }
   ];
 
-  var S = { pains: [], a2: "", a3: "", rooms: [], a5: "", a6: "", a6note: "", self: 0, level: {}, name: "", gender: "", country: "", field: "", title: "", email: "" };
+  var S = { pains: [], a2: "", a3: "", rooms: [], freq: "", tried: [], funding: "", a5: "", a6: "", a6note: "", self: 0, level: {}, name: "", gender: "", country: "", field: "", title: "", email: "" };
 
   function shuffleIdx(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -160,7 +160,7 @@
         h += '<button type="button" class="qz-opt' + (on ? " sel" : "") + '" data-i="' + i + '">' + esc(o.t || o) + '</button>';
         if (on && cardFn) h += '<div class="qz-card">' + cardFn(o) + '</div>';
       });
-      if (!cardFn && S[key].length) h += '<div class="qz-card">هذه بالضبط الغرف التي بُنيت عليها أمثلة الكورس.</div>';
+      if (!cardFn && S[key].length) h += '<div class="qz-card">' + (steps[cur] && steps[cur].cardText ? steps[cur].cardText : "هذه بالضبط الغرف التي بُنيت عليها أمثلة الكورس.") + '</div>';
       el.innerHTML = h;
       el.querySelectorAll(".qz-opt").forEach(function (b) {
         b.onclick = function () {
@@ -169,7 +169,7 @@
           steps[cur].render(el);
         };
       });
-    }, ok: function () { return S[key].length > 0; }, msg: "اختر جواباً واحداً على الأقل." });
+    }, ok: function () { return S[key].length > 0; }, msg: "الرجاء اختيار جواب واحد على الأقل." });
   }
 
   function single(id, q, hint, opts, key, cardFn, ltr) {
@@ -183,29 +183,29 @@
       el.querySelectorAll(".qz-opt").forEach(function (b) {
         b.onclick = function () { S[key] = opts[+b.dataset.i]; steps[cur].render(el); };
       });
-    }, ok: function () { return !!S[key]; }, msg: "اختر جواباً." });
+    }, ok: function () { return !!S[key]; }, msg: "الرجاء اختيار جواب." });
   }
 
   // A1
-  multi("a1", "في اجتماع بالإنجليزية، أي من هذه يحدث معك؟", "اختر حتى ٣.", PAINS, 3, "pains", function (o) { return o.c; });
+  multi("a1", "في عملك بالإنجليزية، أي من هذه يتكرر معك؟", "حتى ٣ إجابات.", PAINS, 3, "pains", function (o) { return o.c; });
 
   // A2
-  single("a2", "يطلب منك مديرك مهمة إضافية هذا الشهر. ماذا تقول عادة؟", "لا يوجد جواب صحيح هنا. اختر ما تقوله فعلاً.",
+  single("a2", "يطلب منك مديرك مهمة إضافية هذا الشهر. ما الجواب الذي يخرج منك عادة؟", "لا يوجد جواب صحيح هنا. المهم ما يحدث فعلاً.",
     ["Yes, we'll try.", "I'm not sure we can.", "No, it's impossible.", "أوافق، ثم أتعب في التنفيذ"], "a2",
     function () { return "أغلب المدراء الأكفاء يختارون واحداً من هذه الأجوبة، وكلها تكلّفهم أكثر مما يظهر: إما وعد يُحسب عليهم، أو رفض يُسمَع صداماً. وهذا موضوع <strong>الدرس الخامس</strong>."; }, false);
 
   // A3
-  var A3 = ["«Sorry...»", "بسبب التأخير", "بالخلفية، ثم الخبر", "بالموعد الجديد"];
-  single("a3", "المشروع متأخر أسبوعين، ويسألك مديرك: «Where are we?». بماذا تبدأ عادة؟", "", A3, "a3",
-    function (v) { return v === A3[3] ? "بداية صحيحة. والمهم ما يأتي بعدها، وهو ما نبنيه في <strong>الدرس الرابع</strong>." : "الخبر نفسه لا يضر بقدر ما يضر ترتيبه: حين يأتي الاعتذار أو الشرح أولاً، ينتقل القلق إلى المدير. هذا ما نعالجه في <strong>الدرس الرابع</strong>."; }, false);
+  var A3 = ["«Sorry, we faced some issues...»", "بشرح السبب التقني للتأخير", "بما أنجزناه، ثم التأخير", "بالموعد الجديد مباشرة، بلا تمهيد"];
+  single("a3", "المشروع متأخر أسبوعين، ويسألك مديرك: «Where are we?». بماذا يبدأ جوابك عادة؟", "", A3, "a3",
+    function () { return "كل بداية من هذه تكلّف شيئاً: إما ينتقل القلق إلى المدير، أو تبدأ أسئلة التشكيك. والثواني الأولى هي التي تقرر هل يثق المدير بسيطرتك على المشروع، أم يتدخل فيه. هذا ما نعالجه في <strong>الدرس الرابع</strong>."; }, false);
 
   // A4
-  multi("a4", "مع من تستعمل الإنجليزية في العمل؟", "اختر كل ما ينطبق.", ["المدير", "الفريق", "العملاء", "فريق دولي", "الإدارة العليا أو مجلس الإدارة"], 5, "rooms", null);
+  multi("a4", "مع من تكون الإنجليزية في عملك؟", "كل ما ينطبق.", ["المدير", "الفريق", "العملاء", "فريق دولي", "الإدارة العليا أو مجلس الإدارة"], 5, "rooms", null);
 
   // A5 free text
   steps.push({ id: "a5", render: function (el) {
-    el.innerHTML = '<p class="qz-q">صف آخر موقف لم تُظهر فيه إنجليزيتك خبرتك الحقيقية.</p>' +
-      '<p class="qz-hint">سطر أو سطران. بالإنجليزية إن استطعت.</p>' +
+    el.innerHTML = '<p class="qz-q">ما آخر موقف لم تُظهر فيه إنجليزيتك خبرتك الحقيقية؟</p>' +
+      '<p class="qz-hint">سطر أو سطران، وبالإنجليزية إن أمكن.</p>' +
       '<textarea id="t5" maxlength="1200">' + esc(S.a5) + '</textarea>' +
       (S.a5.length > 15 ? '<div class="qz-card">شكراً. مواقف مثل هذا هي التي نختار منها أمثلة الدروس، ليكون الكورس عن اجتماعاتك أنت.</div>' : "");
     var t = el.querySelector("#t5");
@@ -222,30 +222,38 @@
     el.innerHTML = h;
     el.querySelectorAll(".qz-opt").forEach(function (b) { b.onclick = function () { S.a6 = opts[+b.dataset.i]; steps[cur].render(el); }; });
     var t = el.querySelector("#t6"); if (t) t.oninput = function () { S.a6note = t.value; };
-  }, ok: function () { return !!S.a6; }, msg: "اختر جواباً." });
+  }, ok: function () { return !!S.a6; }, msg: "الرجاء اختيار جواب." });
 
   // Self-rating
   steps.push({ id: "self", render: function (el) {
-    var h = '<p class="qz-q">كم ترتاح حين تتكلم في اجتماع بالإنجليزية؟</p><div class="qz-scale">';
+    var h = '<p class="qz-q">ما مدى ارتياحك في الكلام في اجتماع بالإنجليزية؟</p><div class="qz-scale">';
     for (var i = 1; i <= 5; i++) h += '<button type="button" class="qz-opt' + (S.self === i ? " sel" : "") + '" data-v="' + i + '">' + "١٢٣٤٥"[i - 1] + '</button>';
     h += '</div><div class="qz-scale-l"><span>لا أرتاح أبداً</span><span>أرتاح تماماً</span></div>';
     el.innerHTML = h;
     el.querySelectorAll(".qz-opt").forEach(function (b) { b.onclick = function () { S.self = +b.dataset.v; steps[cur].render(el); }; });
-  }, ok: function () { return S.self > 0; }, msg: "اختر رقماً." });
+  }, ok: function () { return S.self > 0; }, msg: "الرجاء اختيار رقم." });
+
+  single("freq", "كم مرة تكون الإنجليزية في اجتماعات عملك؟", "", ["يومياً", "عدة مرات في الأسبوع", "مرة في الأسبوع تقريباً", "في مشاريع ومناسبات محددة"], "freq", null, false);
+
+  multi("tried", "ما الذي جُرّب من قبل لتحسين الإنجليزية في العمل؟", "كل ما ينطبق.",
+    ["معهد أو دورة لغة", "تطبيقات وفيديوهات يوتيوب", "ChatGPT والترجمة لتحضير الكلام والإيميلات", "لا شيء منظّم بعد"], 4, "tried", null);
+  steps[steps.length - 1].cardText = "كل هذا يعلّم اللغة. لكن التوقف يحدث في لحظة الاجتماع نفسها، تحت الضغط، وهذه اللحظة لا يدرّبها معهد ولا تطبيق، ولا يجلس فيها ChatGPT معك. وحولها بُني الكورس.";
 
   // Level intro + 6 items
   steps.push({ id: "lvlintro", render: function (el) {
-    el.innerHTML = '<p class="qz-q">٦ أسئلة قصيرة من لغة العمل</p><p class="qz-hint">حوالي دقيقة ونصف. لتعرف إن كان الكورس مبنياً على مستواك الحالي. اختر الجواب الأقرب، بدون قاموس.</p>';
+    el.innerHTML = '<p class="qz-q">٦ أسئلة قصيرة من لغة العمل</p><p class="qz-hint">حوالي دقيقة ونصف. تكشف إن كان الكورس مبنياً على المستوى الحالي. بدون قاموس، و«لا أعرف» أفضل من التخمين: الدقة هنا لمصلحتك.</p>';
   }, ok: function () { return true; } });
 
   LEVEL.forEach(function (it, n) {
     var order = shuffleIdx(it.o.length);
     steps.push({ id: "lv" + n, render: function (el) {
       var h = '<p class="qz-hint">سؤال ' + "١٢٣٤٥٦"[n] + ' من ٦</p><p class="qz-q"' + (/[a-z]/i.test(it.q.charAt(0)) ? ' dir="ltr" style="text-align:left"' : "") + '>' + esc(it.q) + '</p>';
-      if (it.audio) h += '<button type="button" class="qz-audio" id="play">▶ استمع</button>';
+      if (it.en) h += '<p dir="ltr" style="text-align:left;background:#faf7f0;border-radius:8px;padding:10px 12px;margin:0 0 12px;line-height:1.7">' + esc(it.en) + '</p>';
+      if (it.audio) h += '<button type="button" class="qz-audio" id="play">▶ استماع</button>';
       order.forEach(function (oi) {
         h += '<button type="button" class="qz-opt' + (S.level[n] === oi ? " sel" : "") + '"' + (it.ar ? "" : ' dir="ltr"') + ' data-i="' + oi + '">' + esc(it.o[oi]) + '</button>';
       });
+      h += '<button type="button" class="qz-opt' + (S.level[n] === 9 ? " sel" : "") + '" data-i="9" style="color:#6b675d">لا أعرف</button>';
       el.innerHTML = h;
       var p = el.querySelector("#play");
       if (p) p.onclick = function () {
@@ -255,7 +263,7 @@
         });
       };
       el.querySelectorAll(".qz-opt").forEach(function (b) { b.onclick = function () { S.level[n] = +b.dataset.i; steps[cur].render(el); }; });
-    }, ok: function () { return S.level[n] !== undefined; }, msg: "اختر جواباً." });
+    }, ok: function () { return S.level[n] !== undefined; }, msg: "الرجاء اختيار جواب." });
   });
 
   // Part B: details last
@@ -271,14 +279,17 @@
       fields.map(function (f) { return '<option' + (S.field === f ? " selected" : "") + '>' + f + '</option>'; }).join("") + '</select>' +
       '<label class="lb" for="bt">المسمى الوظيفي</label><input type="text" id="bt" maxlength="100" placeholder="بدون اسم الشركة" value="' + esc(S.title) + '">' +
       '<label class="lb" for="be">البريد الإلكتروني</label><input type="email" id="be" dir="ltr" maxlength="200" value="' + esc(S.email) + '">' +
+      '<label class="lb">هل هذا التدريب استثمار شخصي، أم يمكن أن تغطيه جهة العمل؟ <span class="qz-small">(اختياري)</span></label>' +
+      ["استثمار شخصي", "قد تغطيه جهة العمل", "غير متأكد"].map(function (o) { return '<button type="button" class="qz-opt' + (S.funding === o ? " sel" : "") + '" data-f="' + o + '">' + o + '</button>'; }).join("") +
       '<p class="qz-small">أجوبتك خاصة، ولا تُستعمل إلا للكورس وأمثلته.</p>';
     el.innerHTML = h;
     var bind = function (id, k) { var t = el.querySelector(id); t.oninput = t.onchange = function () { S[k] = t.value.trim(); }; };
     bind("#bn", "name"); bind("#bc", "country"); bind("#bf", "field"); bind("#bt", "title"); bind("#be", "email");
+    el.querySelectorAll("[data-f]").forEach(function (b) { b.onclick = function () { S.funding = S.funding === b.dataset.f ? "" : b.dataset.f; el.querySelectorAll("[data-f]").forEach(function (x) { x.classList.toggle("sel", x.dataset.f === S.funding); }); }; });
     el.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { S.gender = b.dataset.g; el.querySelectorAll("[data-g]").forEach(function (x) { x.classList.toggle("sel", x === b); }); }; });
   }, ok: function () {
     return S.name && S.gender && S.country && S.field && S.title && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email);
-  }, msg: "أكمل كل الخانات، والبريد بشكل صحيح.", last: true });
+  }, msg: "الرجاء إكمال كل الخانات، والبريد بشكل صحيح.", last: true });
 
   // ---- Flow ----
   var cur = 0, elSteps = document.getElementById("steps"), err = document.getElementById("err");
@@ -314,7 +325,8 @@
     var body = {
       kind: "answers", name: S.name, gender: S.gender, country: S.country, field: S.field, title: S.title, email: S.email,
       pains: S.pains, a2: S.a2, a3: S.a3, rooms: S.rooms, situation: S.a5, event_2027: S.a6, event_note: S.a6note,
-      self_rating: S.self, level_score: sc, level_band: band,
+      self_rating: S.self, level_score: sc, level_band: band, freq: S.freq, tried: S.tried, funding: S.funding,
+      level_unknown: Object.keys(S.level).filter(function (k) { return S.level[k] === 9; }).length,
       session_id: (function () { try { return localStorage.getItem("me_sid"); } catch (e) { return null; } })(),
       source: (location.search.match(/utm_source=([^&]+)/) || [])[1] || ""
     };
@@ -328,11 +340,19 @@
       })
       .catch(function (e) {
         btn.disabled = false; btn.textContent = "أرسل وشاهد النتيجة";
-        err.textContent = e.message === "too_many" ? "وصلنا جوابك من قبل. شكراً لك." : "لم نستطع حفظ الأجوبة. تأكد من الاتصال وحاول مرة أخرى.";
+        err.textContent = e.message === "too_many" ? "وصلنا جوابك من قبل. شكراً لك." : "لم نستطع حفظ الأجوبة. الرجاء التأكد من الاتصال والمحاولة مرة أخرى.";
       });
   }
 
   function g(m, f) { return S.gender === "f" ? f : m; }
+
+  function goalLine() {
+    var ev = { "ترقية": "الترقية", "مقابلة عمل": "مقابلة العمل", "عرض أمام الإدارة": "العرض أمام الإدارة", "مشروع دولي": "المشروع الدولي", "فريق جديد": "الفريق الجديد" }[S.a6];
+    var rooms = S.rooms.length ? S.rooms.join("، ") : "";
+    if (!ev && !rooms) return "";
+    return '<p>' + (ev ? "ومع " + ev + " في ٢٠٢٧" : "وفي ٢٠٢٧") + (rooms ? "، واجتماعاتك مع " + esc(rooms) : "") +
+      '، الهدف أن تظهر خبرتك الحقيقية في تلك الغرف بالذات.</p>';
+  }
 
   function result(band, sc) {
     document.getElementById("flow").hidden = true;
@@ -341,7 +361,7 @@
     var chosen = PAINS.filter(function (p) { return S.pains.indexOf(p.id) > -1; });
     var mine = []; chosen.forEach(function (p) { if (mine.indexOf(p.l) < 0) mine.push(p.l); });
     if (S.a2 && mine.indexOf(5) < 0) mine.push(5);
-    if (S.a3 && S.a3 !== A3[3] && mine.indexOf(4) < 0) mine.push(4);
+    if (S.a3 && mine.indexOf(4) < 0) mine.push(4);
 
     var diag = '<div class="diag"><p style="margin-top:0">' + chosen.map(function (p) { return "• " + p.d + "."; }).join("<br>") + '</p>';
     if (sc >= 4 && S.self <= 2) diag += '<p style="margin-bottom:0">و' + g("إنجليزيتك أقوى مما تظن", "إنجليزيتكِ أقوى مما تظنين") + ': المشكلة في التوقف، لا في اللغة.</p>';
@@ -353,18 +373,19 @@
     });
     lessons += '</ol>';
 
-    var course = '<h2>ماذا في الكورس</h2><p>٨ دروس، كل درس أقل من ٢٠ دقيقة، درس كل أربعاء من ١٦ ديسمبر، ومع كل درس تدريب بصوتك. الشرح بالعربية، والأمثلة بالإنجليزية.</p>' +
-      '<p>ولدفعة المؤسسين فقط: دليل شخصي مكتوب عن عملك ومواقفك، وأوامر ChatGPT مصممة لك، وأمثلة الدروس من مجالات المؤسسين أنفسهم. يصل الدليل والأوامر مع الدرس الثاني.</p>';
+    var course = '<h2>ماذا في الكورس</h2><p>٨ أسابيع مبنية لجدول عمل مزدحم: كل أربعاء من ١٦ ديسمبر درس مركّز (أقل من ٢٠ دقيقة، بلا حشو نظري)، ومعه تدريب بصوتك على مواقف اجتماع حقيقية. من نفس منهج التدريب الفردي للمدراء. الشرح بالعربية، والأمثلة بالإنجليزية.</p>' +
+      '<p><strong>لدفعة المؤسسين فقط:</strong> خلال الأسبوع الأول بعد الانضمام، نُعدّ لكل مؤسس دليلاً مكتوباً عن مجاله ومواقفه، وأمثلة من غرف اجتماعاته، وأوامر ChatGPT مفصّلة عليه، فتصله جاهزة مع الدرس الثاني. ولهذا كانت الأسئلة أولاً: أجوبتك محفوظة، ومنها نبني دليلك إن انضممت.</p>';
     var close = '<div class="close"><strong>تسجيل دفعة المؤسسين يُغلق الأحد ١٣ ديسمبر</strong>، الساعة ١٢ ليلاً بتوقيت بيروت. ' + g("ادخل", "ادخلي") + ' ٢٠٢٧ وقد بدأت.</div>' +
-      '<p style="margin-top:18px"><a class="qz-btn" style="display:inline-block;text-decoration:none" href="' + COURSE_URL + '?utm_source=questionnaire&utm_medium=result&utm_campaign=live-2026-12-04">تفاصيل الكورس والانضمام</a></p>';
+      '<p style="margin-top:18px"><a class="qz-btn" style="display:inline-block;text-decoration:none" href="' + COURSE_URL + '?utm_source=questionnaire&utm_medium=result&utm_campaign=live-2026-12-04">تفاصيل الكورس وحجز مقعدك في دفعة المؤسسين</a></p>';
 
     if (band !== "not_yet") {
       R.innerHTML = '<h1>' + title + '، هذا ما يحدث في اجتماعاتك</h1>' + diag +
-        '<h2>Executive English Core ' + g("مناسب لك", "مناسب لكِ") + '</h2><p>الدروس التي تعالج موقفك أولاً:</p>' + lessons + course + close;
+        goalLine() + '<h2>Executive English Core ' + g("مناسب لك", "مناسب لكِ") + '</h2><p>الدروس التي تعالج موقفك أولاً:</p>' + lessons + course + close;
     } else {
       R.innerHTML = '<h1>' + title + '، شكراً على صراحتك</h1>' + diag +
         '<h2>الكورس مبني لمستوى B1 فما فوق</h2><p>من أجوبتك، ' + g("أنت", "أنتِ") + ' أقرب اليوم إلى مستوى أساسي. Executive English Core يفترض أنك تفهم جمل العمل بسهولة، ويعمل على الطريقة التي تتكلم بها. لهذا البداية الأنسب لك اليوم هي كورسات الأساسيات.</p>' +
         '<p><a class="qz-btn qz-back" style="display:inline-block;text-decoration:none" href="courses.html">كورسات الأساسيات</a></p>' +
+        '<p>البداية من الأساسيات ليست تأخيراً، بل أسرع طريق إلى اجتماعات واثقة بدون إحباط.</p>' +
         '<p style="margin-top:22px">والقرار ' + g("قرارك", "قراركِ") + '.</p>' +
         '<button class="qz-btn" id="anyway">أريد الانضمام رغم ذلك</button><div id="anywayBox"></div>';
       document.getElementById("anyway").onclick = function () {
@@ -378,7 +399,7 @@
           fetch(API + "/course/questionnaire", { method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ kind: "join_anyway", email: S.email, id: SAVED_ID, text: "أفهم أن الكورس مبني لمستوى B1 فما فوق، وأن الشرح بالعربية والأمثلة بالإنجليزية، وأختار الانضمام." }) })
             .then(function (r) { if (!r.ok) throw 0; document.getElementById("anywayBox").innerHTML = '<h2>' + g("أهلاً بك", "أهلاً بكِ") + '</h2>' + lessons + course + close; })
-            .catch(function () { go.disabled = false; document.getElementById("ackErr").textContent = "لم نستطع الحفظ. حاول مرة أخرى."; });
+            .catch(function () { go.disabled = false; document.getElementById("ackErr").textContent = "لم نستطع الحفظ. الرجاء المحاولة مرة أخرى."; });
         };
       };
     }
