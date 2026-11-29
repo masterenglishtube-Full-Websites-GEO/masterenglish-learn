@@ -25,8 +25,10 @@
       const res = await fetch(`${API}/videos/related?q=${encodeURIComponent(topic)}&limit=3&exclude=${embedded.join(",")}`);
       const data = await res.json();
       const videos = data.videos || [];
+      // 2026-11-29: the box is pre-rendered at build time (prerender_videos.py); keep it when the
+      // live call returns nothing, hide only if there was nothing pre-rendered either.
       if (!videos.length) {
-        widget.style.display = "none";
+        if (!widget.querySelector(".video-card")) widget.style.display = "none";
         return;
       }
 
@@ -54,7 +56,7 @@
         grid.appendChild(card);
       });
     } catch (e) {
-      widget.style.display = "none";
+      if (!widget.querySelector(".video-card")) widget.style.display = "none";
     }
   });
 })();
