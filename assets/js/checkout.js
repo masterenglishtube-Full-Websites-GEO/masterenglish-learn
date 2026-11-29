@@ -25,8 +25,10 @@
     // Asks our server for a Stripe session and mounts Stripe's form in the page.
     // email is optional: without it, Stripe's own form asks for it.
     let opening = null;
+    let current = null, openedAt = 0, lastEmail;
     function open(email) {
       if (opening) return opening;
+      lastEmail = email;
       const stripeReady = loadStripeJs();
       return (opening = (async () => {
         // Signed-in visitors send their login, so the server fills in their email (2026-11-11).
@@ -49,8 +51,20 @@
         mount.dir = "ltr";
         mount.style.display = "block";
         checkout.mount(mount);
+        current = checkout; openedAt = Date.now();
       })().catch((e) => { opening = null; throw e; }));
     }
+
+    // The server closes an unpaid form after 2 hours (that sends the reminder email). Someone who
+    // keeps the page open longer gets a fresh form when they come back to the tab (2026-11-29).
+    function refreshIfOld(mins) {
+      if (!current || Date.now() - openedAt < (mins || 100) * 60 * 1000 || document.visibilityState === "hidden") return;
+      try { current.destroy(); } catch (e) {}
+      current = null; opening = null;
+      open(lastEmail).catch(() => { step1.style.display = ""; mount.style.display = "none"; });
+    }
+    document.addEventListener("visibilitychange", () => refreshIfOld(100));
+    setInterval(() => refreshIfOld(118), 60 * 1000); // while they watch: only right before it would close
 
     // Noor, 2026-11-11: the form should be there already, not a grey loading screen after a click.
     // Stripe needs 2 to 4 seconds to build its form, so it is built before the visitor reaches the
