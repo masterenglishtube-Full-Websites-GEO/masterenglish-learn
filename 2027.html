@@ -289,6 +289,9 @@
     el.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { S.gender = b.dataset.g; el.querySelectorAll("[data-g]").forEach(function (x) { x.classList.toggle("sel", x === b); }); }; });
   }, ok: function () {
     return S.name && S.gender && S.country && S.field && S.title && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email);
+  }, why: function () {
+    return ["name", "gender", "country", "field", "title"].filter(function (k) { return !S[k]; })
+      .concat(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email) ? [] : ["email"]).join(",");
   }, msg: "الرجاء إكمال كل الخانات، والبريد بشكل صحيح.", last: true });
 
   // ---- Flow ----
@@ -301,22 +304,37 @@
     document.getElementById("next").textContent = steps[cur].last ? "أرسل وشاهد النتيجة" : "التالي";
     err.textContent = "";
     window.scrollTo(0, 0);
+    track((cur + 1 < 10 ? "0" : "") + (cur + 1) + "_" + steps[cur].id, true);
   }
   document.getElementById("start").onclick = function () {
     document.getElementById("intro").hidden = true; document.getElementById("flow").hidden = false; show(); track("start");
   };
   document.getElementById("back").onclick = function () { if (cur) { cur--; show(); } };
   document.getElementById("next").onclick = function () {
-    if (!steps[cur].ok()) { err.textContent = steps[cur].msg || ""; return; }
+    if (!steps[cur].ok()) { err.textContent = steps[cur].msg || ""; track("blocked_" + steps[cur].id + (steps[cur].why ? ":" + steps[cur].why() : "")); return; }
     if (steps[cur].last) return submit();
     cur++; show();
   };
 
   function score() { var s = 0; LEVEL.forEach(function (it, n) { if (S.level[n] === it.a) s++; }); return s; }
 
-  function track(what) {
-    try { if (window.MeTrack && MeTrack.event) MeTrack.event("questionnaire_2027_" + what); } catch (e) {}
+  // Funnel: every screen reached, every blocked "next", send failures and result-page clicks go to
+  // site_events as event_type "q2027" (target = what happened), so we can see where people stop.
+  var seen = {};
+  function track(what, once) {
+    if (once) { if (seen[what]) return; seen[what] = 1; }
+    try {
+      if (localStorage.getItem("me_internal") === "1") return;
+      fetch(API + "/track/event", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+        body: JSON.stringify({ event_type: "q2027", target: String(what).slice(0, 120), path: location.pathname,
+          session_id: localStorage.getItem("me_sid"), visitor_id: localStorage.getItem("me_vid") }) }).catch(function () {});
+    } catch (e) {}
   }
+  track("open");
+  document.getElementById("result").addEventListener("click", function (e) {
+    var a = e.target.closest("a, button");
+    if (a) track("click:" + (a.getAttribute("href") || a.id || a.textContent.trim()).slice(0, 100));
+  });
 
   var SAVED_ID = null;
   function submit() {
@@ -339,6 +357,7 @@
         result(band, sc);
       })
       .catch(function (e) {
+        track("send_failed:" + (e && e.message));
         btn.disabled = false; btn.textContent = "أرسل وشاهد النتيجة";
         err.textContent = e.message === "too_many" ? "وصلنا جوابك من قبل. شكراً لك." : "لم نستطع حفظ الأجوبة. الرجاء التأكد من الاتصال والمحاولة مرة أخرى.";
       });
