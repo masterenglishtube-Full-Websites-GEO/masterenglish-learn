@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اسمك على الشهادة | Master English أتقن الإنجليزية</title>
+<meta name="description" content="اكتب اسمك كما تريده أن يظهر على شهادة Executive English Core.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
+<link rel="stylesheet" href="assets/css/style.css?v=2026112902">
+<style>
+  .cn-wrap { max-width: 760px; margin: 0 auto; padding: 0 20px 60px; }
+  .cn-form label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  .cn-form input[type=text], .cn-form input[type=email] { width: 100%; box-sizing: border-box; padding: 12px 14px; font-size: 18px; border: 1px solid #ccc; border-radius: 8px; }
+  .cn-form input#certName { direction: ltr; text-align: left; font-family: Georgia, serif; }
+  .cn-hint { font-size: 14px; color: #777; margin-top: 6px; }
+  .cn-check { display: flex; gap: 10px; align-items: flex-start; margin: 20px 0; font-size: 15px; }
+  .cn-msg { margin-top: 14px; font-weight: 600; }
+  .cn-msg.err { color: #b3261e; } .cn-msg.ok { color: #1f7a5c; }
+  /* live preview: design A scaled down */
+  .cn-preview { margin: 26px 0 6px; border: 1px solid #e5e0d6; overflow: hidden; direction: ltr; }
+  .cn-scale { width: 1123px; height: 794px; transform-origin: top left; }
+  .pc { width: 1123px; height: 794px; position: relative; box-sizing: border-box; background: #fbf7ef; color: #1a1d26; padding: 34px; }
+  .pc .frame { position: absolute; inset: 26px; border: 2px solid #1f7a5c; }
+  .pc .frame::after { content: ""; position: absolute; inset: 8px; border: 1px solid #b8975a; }
+  .pc .inner { position: relative; text-align: center; padding: 56px 90px 0; }
+  .pc .pbrand { font: 600 15px Georgia, serif; letter-spacing: 4px; color: #1f7a5c; text-transform: uppercase; }
+  .pc .kicker { margin-top: 60px; font: 14px Georgia, serif; letter-spacing: 6px; text-transform: uppercase; color: #8a7a5c; }
+  .pc .name { font: 56px Georgia, serif; margin: 18px 0 10px; white-space: nowrap; min-height: 68px; }
+  .pc .name.empty { color: #c9c0ae; }
+  .pc .line { width: 380px; height: 1px; background: #b8975a; margin: 0 auto 18px; }
+  .pc .text { font: 17px Georgia, serif; color: #444; }
+  .pc .course { font: bold 34px Georgia, serif; color: #1f7a5c; margin: 10px 0 6px; }
+  .pc .foot { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font: 14px Georgia, serif; color: #8a7a5c; }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a href="index.html" class="brand">
+      <img src="assets/images/avatar-96.jpg" alt="Master English أتقن الإنجليزية" class="brand-avatar" width="38" height="38">
+      <span class="brand-name">Master English <span class="brand-name-ar">أتقن الإنجليزية</span></span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero" style="text-align:center;">
+    <div class="wrap" style="max-width:640px;">
+      <h1>اسمك على الشهادة</h1>
+      <p class="hero-sub">اكتب اسمك بالأحرف الإنجليزية كما تريده أن يظهر على شهادة Executive English Core، وبنفس الطريقة التي تكتبه بها على LinkedIn.</p>
+    </div>
+  </section>
+
+  <div class="cn-wrap">
+    <form class="cn-form" id="cnForm" novalidate>
+      <label for="certEmail">بريدك الإلكتروني (الذي اشتركت به في الدورة)</label>
+      <input type="email" id="certEmail" autocomplete="email" dir="ltr" required>
+
+      <label for="certName">الاسم كما سيُطبع على الشهادة</label>
+      <input type="text" id="certName" autocomplete="name" maxlength="60" placeholder="Omar Haddad" required>
+      <div class="cn-hint">بالأحرف الإنجليزية فقط. انتبه للأحرف الكبيرة والمسافات: سيُطبع الاسم كما تكتبه تماماً.</div>
+
+      <div class="cn-preview" id="cnPreview">
+        <div class="cn-scale" id="cnScale">
+          <div class="pc">
+            <div class="frame"></div>
+            <div class="inner">
+              <div class="pbrand">Master English</div>
+              <div class="kicker">Certificate of Completion</div>
+              <div class="name empty" id="pcName">Your Name</div>
+              <div class="line"></div>
+              <div class="text">has completed all eight lessons and practice sessions of</div>
+              <div class="course">Executive English Core</div>
+            </div>
+            <div class="foot">Preview</div>
+          </div>
+        </div>
+      </div>
+      <div class="cn-hint">هكذا سيظهر اسمك على الشهادة.</div>
+
+      <label class="cn-check"><input type="checkbox" id="certOk"> راجعت الاسم حرفاً حرفاً، وهو مكتوب كما أريده تماماً.</label>
+
+      <button type="submit" class="btn btn-primary" id="cnSend">احفظ الاسم</button>
+      <div class="cn-msg" id="cnMsg" role="status"></div>
+    </form>
+  </div>
+</main>
+
+<script>
+(function () {
+  var API = "https://soft-wave-c3e8-masterenglish-fulfillment.masterenglishtube.workers.dev";
+  var NAME_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'-]*$/;
+  var form = document.getElementById("cnForm");
+  var email = document.getElementById("certEmail");
+  var name = document.getElementById("certName");
+  var ok = document.getElementById("certOk");
+  var msg = document.getElementById("cnMsg");
+  var send = document.getElementById("cnSend");
+  var pcName = document.getElementById("pcName");
+  var box = document.getElementById("cnPreview");
+  var scale = document.getElementById("cnScale");
+
+  var e = new URLSearchParams(location.search).get("e");
+  if (e) email.value = e;
+
+  function fit() {
+    var s = box.clientWidth / 1123;
+    scale.style.transform = "scale(" + s + ")";
+    box.style.height = Math.round(794 * s) + "px";
+  }
+  function clean(v) { return v.replace(/\s+/g, " ").trim(); }
+  function show() {
+    var v = clean(name.value);
+    pcName.textContent = v || "Your Name";
+    pcName.classList.toggle("empty", !v);
+    // long names shrink to stay on one line, same rule as the real certificate
+    pcName.style.fontSize = (v.length > 26 ? Math.max(36, Math.floor(56 * 26 / v.length)) : 56) + "px";
+  }
+  function say(text, bad) { msg.textContent = text; msg.className = "cn-msg " + (bad ? "err" : "ok"); }
+
+  window.addEventListener("resize", fit);
+  name.addEventListener("input", function () { show(); ok.checked = false; });
+  fit(); show();
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = clean(name.value), addr = email.value.trim();
+    if (!addr || addr.indexOf("@") < 1) return say("اكتب بريدك الإلكتروني.", true);
+    if (v.length < 3 || !NAME_RE.test(v)) return say("اكتب الاسم بالأحرف الإنجليزية فقط (بدون أرقام أو رموز).", true);
+    if (!ok.checked) return say("راجع الاسم في المعاينة، ثم ضع علامة في المربع.", true);
+    send.disabled = true; say("جارِ الحفظ...");
+    fetch(API + "/course/cert-name", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: addr, name: v })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      send.disabled = false;
+      if (d.ok) return say("تم حفظ الاسم: " + v + ". ستصلك الشهادة بهذا الاسم بعد إنهاء الدرس الثامن.");
+      if (d.error === "not_buyer") return say("لم نجد هذا البريد بين المشتركين في الدورة. اكتب البريد الذي دفعت به.", true);
+      if (d.error === "bad_name") return say("اكتب الاسم بالأحرف الإنجليزية فقط (بدون أرقام أو رموز).", true);
+      if (d.error === "too_many") return say("حاولت عدة مرات اليوم. حاول غداً أو راسلنا على noor@masterenglish.me", true);
+      say("لم يُحفظ الاسم. حاول مرة أخرى أو راسلنا على noor@masterenglish.me", true);
+    }).catch(function () {
+      send.disabled = false;
+      say("حدث خطأ تقني، حاول مرة أخرى أو راسلنا على noor@masterenglish.me", true);
+    });
+  });
+})();
+</script>
+</body>
+</html>
