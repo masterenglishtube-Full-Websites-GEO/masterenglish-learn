@@ -233,6 +233,8 @@
   .admin-nav { background: var(--paper-soft); border-top: 1px solid var(--border); }
   .admin-nav-inner { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .admin-nav-inner::-webkit-scrollbar { display: none; }
+  .hist-btn { border: 1px solid var(--border); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .hist-btn.on { background: var(--ink); color: var(--paper); }
   .admin-nav button { flex: 0 0 auto; border: 1px solid var(--border); background: var(--paper); color: var(--ink); border-radius: 999px;
     padding: 9px 18px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .admin-nav button:hover { border-color: var(--accent); }
@@ -1197,6 +1199,15 @@
       if (r.reasons) html += `<p style="color:#666;font-size:13px;">${esc(r.reasons)}</p>`;
     }
 
+    // Full history (2026-12-07): header + one timeline from every source. Falls back to the old
+    // sections below when the worker hasn't been deployed with it yet.
+    if (data.timeline) {
+      document.getElementById("detailContent").innerHTML = html + historyHtml(data.profile || {}, data.timeline);
+      wireHistory(data.timeline);
+      document.getElementById("detailPanel").classList.add("open");
+      return;
+    }
+
     html += "<h4>الطلبات</h4><table><thead><tr><th>المنتج</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody>";
     (data.purchases || []).forEach((p) => {
       html += `<tr><td>${esc(p.product_name || p.product_slug)}</td><td>${money(p.price_cents)}</td><td>${p.purchased_at}</td></tr>`;
@@ -1230,6 +1241,69 @@
 
     document.getElementById("detailContent").innerHTML = html;
     document.getElementById("detailPanel").classList.add("open");
+  }
+
+  const HIST_KIND = { money: "الدفع والشراء", email: "البريد", learn: "التعلّم", visit: "الزيارات", help: "الأسئلة", account: "الحساب" };
+  const HIST_COLOR = { money: "#2e7d32", email: "#1565c0", learn: "#8e24aa", visit: "#757575", help: "#c62828", account: "#ef6c00" };
+  function historyHtml(p, tl) {
+    let h = "";
+    if (p.dead_address) {
+      h += `<p style="background:#fdecea;padding:8px;border-radius:6px;">⚠ هذا العنوان لا يستقبل البريد (${esc(p.dead_address.email)}، ${esc(p.dead_address.reason)}، ${esc(p.dead_address.created_at)}). لا يُراسل تلقائياً.</p>`;
+    }
+    if ((p.addresses || []).length > 1) h += `<p>عناوينه: ${p.addresses.map(esc).join("، ")}</p>`;
+    const facts = [];
+    if (p.level) facts.push(`المستوى: <b>${esc(p.level)}</b>`);
+    if (p.goal) facts.push(`الهدف: ${esc(p.goal)}`);
+    if (p.recommended) facts.push(`المقترح له: ${esc(p.recommended)}`);
+    if (p.plan) facts.push(`قائمته ${esc(p.plan.key)}: ${p.plan.done} من ${p.plan.total}` + (p.plan.next ? ` (التالي: ${esc(p.plan.next)})` : " (أنهاها)"));
+    if (p.study_days) facts.push(`أيام الدراسة: ${p.study_days}`);
+    if (p.badges) facts.push(`الشارات: ${p.badges}`);
+    if (p.last_lesson) facts.push(`آخر درس: ${esc(p.last_lesson.title)} (${esc(p.last_lesson.at)})`);
+    const s = p.stripe || {};
+    facts.push(s.payments || s.failed
+      ? `مدفوعات Stripe: ${money(s.paid_cents - (s.refunded_cents || 0))} في ${s.payments || 0} دفعة` + (s.refunded_cents ? `، أُعيد ${money(s.refunded_cents)}` : "") + (s.failed ? `، ${s.failed} محاولة فاشلة` : "")
+      : "مدفوعات Stripe: لا شيء مسجّل (اضغطي «تحديث مدفوعات Stripe» إن لم يُحدَّث السجل بعد)");
+    facts.push(`الزيارات: ${p.visits || 0}` + (p.visits_before_sign_in ? ` (منها ${p.visits_before_sign_in} قبل تسجيل الدخول)` : "") + ` · اختبارات المستوى: ${p.tests || 0} · رسائل مع نور: ${p.emails_with_noor || 0}`);
+    if (p.lead) facts.push(`فرصة الشراء الآن: ${p.lead.score} (${esc(p.lead.product)})`);
+    h += `<ul style="line-height:1.8;padding-inline-start:18px;margin:8px 0">${facts.map((f) => `<li>${f}</li>`).join("")}</ul>`;
+
+    const counts = {};
+    tl.forEach((e) => { counts[e.kind] = (counts[e.kind] || 0) + 1; });
+    h += `<h4>السجل الكامل (${tl.length})</h4><div id="histFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">`
+      + `<button class="hist-btn on" data-kind="">الكل</button>`
+      + Object.keys(HIST_KIND).filter((k) => counts[k]).map((k) => `<button class="hist-btn" data-kind="${k}">${HIST_KIND[k]} (${counts[k]})</button>`).join("")
+      + `<button class="hist-btn" id="stripeSyncBtn" style="margin-inline-start:auto">تحديث مدفوعات Stripe</button></div>`
+      + `<div id="histRows"></div>`;
+    return h;
+  }
+  function wireHistory(tl) {
+    const box = document.getElementById("histRows");
+    const render = (kind) => {
+      let month = "", out = "<table><tbody>";
+      tl.filter((e) => !kind || e.kind === kind).forEach((e) => {
+        const m = (e.at || "").slice(0, 7);
+        if (m !== month) { month = m; out += `<tr><td colspan="3" style="background:#f3f3f3;font-weight:bold">${esc(m)}</td></tr>`; }
+        out += `<tr><td style="white-space:nowrap;vertical-align:top">${esc(e.at)}</td>`
+          + `<td style="vertical-align:top"><span style="color:${HIST_COLOR[e.kind] || "#333"};font-size:12px;white-space:nowrap">${esc(HIST_KIND[e.kind] || e.kind)}</span></td>`
+          + `<td><b>${esc(e.text)}</b>${e.from_address ? ` <span style="color:#888;font-size:12px">(${esc(e.from_address)})</span>` : ""}`
+          + (e.detail ? `<div style="color:#555;font-size:13px;white-space:pre-line;word-break:break-word">${esc(e.detail)}</div>` : "") + "</td></tr>";
+      });
+      box.innerHTML = out + "</tbody></table>";
+    };
+    document.querySelectorAll("#histFilters [data-kind]").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("#histFilters [data-kind]").forEach((x) => x.classList.toggle("on", x === b));
+      render(b.dataset.kind);
+    }));
+    document.getElementById("stripeSyncBtn").addEventListener("click", async (ev) => {
+      const btn = ev.target;
+      btn.disabled = true; btn.textContent = "جارٍ التحديث...";
+      try {
+        const r = await apiSend("/admin/api/stripe-sync", "POST");
+        btn.textContent = r.error ? `تعذّر: ${r.error}` : `تم: ${r.saved} دفعة` + (r.history_complete ? " (السجل كامل)" : " (اضغطي مرة أخرى لإكمال السجل القديم)");
+      } catch (e) { btn.textContent = "تعذّر التحديث"; }
+      btn.disabled = false;
+    });
+    render("");
   }
 
   let productNameBySlug = {};
