@@ -708,7 +708,7 @@
         if (!confirm("إرسال هذه الرسالة الآن إلى " + email + "؟")) return;
         ev.target.disabled = true; status.textContent = "جارِ الإرسال...";
         const r = await apiSend("/admin/api/leads/send", "POST", { customer_id: id, subject: card.querySelector(".lead-subject").value, body: card.querySelector(".lead-body").value }).catch(() => ({}));
-        if (r.ok) { card.style.opacity = ".5"; status.textContent = "أُرسلت ✓"; } else { ev.target.disabled = false; status.textContent = "تعذّر الإرسال: " + (r.error || ""); }
+        if (r.ok) { card.style.opacity = ".5"; status.textContent = "أُرسلت ✓"; } else { ev.target.disabled = false; status.textContent = r.error === "address_bounced" ? "هذا العنوان لا يستقبل البريد (ارتدّت رسالة سابقة)" : "تعذّر الإرسال: " + (r.error || ""); }
       });
       card.querySelector(".skip").addEventListener("click", async () => {
         const r = await apiSend("/admin/api/leads/skip", "POST", { customer_id: id }).catch(() => ({}));
