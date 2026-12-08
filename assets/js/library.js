@@ -68,7 +68,7 @@
     a.innerHTML = `<img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="lib-dur"></span><strong></strong><small></small>`;
     a.querySelector(".lib-dur").textContent = dur(v.s);
     a.querySelector("strong").textContent = v.t;
-    a.querySelector("small").textContent = `${views(v.v)} مشاهدة · ${date(v.d)}`;
+    a.querySelector("small").textContent = ((v.v || 0) >= 1000 ? `${views(v.v)} مشاهدة · ` : "") + date(v.d);
     return a;
   }
 

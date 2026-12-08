@@ -51,7 +51,7 @@
             <img src="${v.thumbnail_url}" alt="${v.title}" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
           </div>
           <h3 style="font-size:14.5px; padding:12px 14px 6px;">${v.title}</h3>
-          <p style="font-size:12.5px; color:var(--ink-soft); padding:0 14px 14px; margin:0;">👁️ ${formatViews(v.view_count)} مشاهدة</p>
+          ${(v.view_count || 0) >= 1000 ? `<p style="font-size:12.5px; color:var(--ink-soft); padding:0 14px 14px; margin:0;">👁️ ${formatViews(v.view_count)} مشاهدة</p>` : ""}
         `;
         grid.appendChild(card);
       });

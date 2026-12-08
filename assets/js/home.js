@@ -12,7 +12,7 @@
   const playIcon = (row.querySelector(".vid-play") || {}).innerHTML || "";
 
   fetch(API + "/videos/latest?limit=4").then((r) => r.json()).then((d) => {
-    const vs = (d.videos || []).slice(0, 4);
+    const vs = (d.videos || []).filter((v) => !/بث مباشر/.test(v.title || "")).slice(0, 4); // no livestreams in the "new" strip
     const first = row.querySelector("[data-video]");
     if (vs.length < 4 || (first && first.dataset.video === vs[0].id)) return;
     row.textContent = "";
@@ -24,7 +24,7 @@
       a.querySelector("img").src = "https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg";
       a.querySelector(".vid-dur").textContent = v.s ? dur(v.s) : "";
       a.querySelector("strong").textContent = v.title;
-      a.querySelector("small").textContent = views(v.view_count || 0) + " مشاهدة · " + date(v.published_at);
+      a.querySelector("small").textContent = ((v.view_count || 0) >= 1000 ? views(v.view_count) + " مشاهدة · " : "") + date(v.published_at);
       row.appendChild(a);
     });
   }).catch(() => {});
