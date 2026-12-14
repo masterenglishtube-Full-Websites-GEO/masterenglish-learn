@@ -1482,3 +1482,85 @@ body.me-hub #meContactPanel { left: auto; right: 24px; }
 .content-section + .content-section { border-top: 1px solid var(--border); }
 .content-section .prose > h2:first-child { position: relative; padding-top: 16px; }
 .content-section .prose > h2:first-child::before { content: ""; position: absolute; top: 0; inset-inline-start: 0; width: 44px; height: 3px; border-radius: 2px; background: var(--gold); }
+
+/* ===========================================================================
+   Motion layer (2026-12-14). main.js adds html.fx only when the visitor has
+   not asked for reduced motion and is not on Save-Data. Remove this block +
+   the motion() function in main.js to roll back. New effects use the
+   individual translate/scale properties so they stack with existing
+   transform hovers instead of replacing them.
+   ======================================================================== */
+
+/* 1) Page transitions: same-site navigations cross-fade; the header stays put. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: site-header; }
+  ::view-transition-old(root) { animation: fx-page-out .22s ease both; }
+  ::view-transition-new(root) { animation: fx-page-in .38s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes fx-page-out { to { opacity: 0; translate: 0 -10px; } }
+@keyframes fx-page-in { from { opacity: 0; translate: 0 14px; } }
+
+/* 2) Section transitions: dark bands open from a rounded, inset sheet. --p is 0..1. */
+html.fx .fx-sheet {
+  --c: calc(1 - var(--p, 1));
+  clip-path: inset(0 calc(var(--c) * 3.5%) 0 calc(var(--c) * 3.5%) round calc(var(--c) * 56px) calc(var(--c) * 56px) 0 0);
+}
+/* Page and lesson heroes end on a soft curve instead of a hard line. */
+html.fx :is(.page-hero, .article-hero) { border-end-start-radius: 50% 26px; border-end-end-radius: 50% 26px; }
+
+/* 3) Parallax: hero background glow and dot grids drift slower than the page. */
+html.fx .hero::after { translate: 0 calc(var(--hy, 0) * .35px); }
+html.fx :is(.hero, .page-hero, .article-hero)::before { inset: -90px 0; translate: 0 calc(var(--hy, 0) * .25px); }
+
+/* 4) Scroll entrances (cards, section heads), staggered by --i. */
+html.fx .fx-r {
+  opacity: 0; translate: 0 28px;
+  transition: opacity .6s ease, translate .75s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+html.fx .fx-r.fx-in { opacity: 1; translate: none; }
+
+/* 5) Media entrances: thumbnails open from a rounded window and settle from a zoom. */
+html.fx .fx-m {
+  clip-path: inset(9% 9% 9% 9% round 18px); scale: 1.12; opacity: .4;
+  transition: clip-path .9s cubic-bezier(.2, .7, .2, 1), scale 1.1s cubic-bezier(.2, .7, .2, 1), opacity .5s ease;
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+html.fx .fx-m.fx-in { clip-path: inset(0 0 0 0 round 0); scale: 1; opacity: 1; }
+
+/* 6) Cursor: spotlight on cards, magnetic buttons. */
+html.fx .fx-glow {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%), rgba(244, 184, 46, .17), transparent 70%);
+  opacity: 0; transition: opacity .3s ease;
+}
+html.fx .fx-lit > .fx-glow { opacity: 1; }
+html.fx .fx-mag { transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease, translate .25s cubic-bezier(.2, .7, .2, 1); }
+
+/* 7) Micro-interactions. */
+html.fx .btn:active { scale: .96; transition-duration: .08s; }
+html.fx :is(.btn, a, button):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+/* zero specificity: any button that sets its own position (fixed widgets) keeps it */
+:where(html.fx) :where(.btn-primary, .btn-gold) { position: relative; overflow: hidden; }
+html.fx :is(.btn-primary, .btn-gold)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%);
+  translate: 120% 0; transition: translate 0s;
+}
+html.fx :is(.btn-primary, .btn-gold):hover::after { translate: -120% 0; transition: translate .7s ease; }
+html.fx .vid-card .vid-play { scale: .7; transition: opacity .2s ease, scale .3s cubic-bezier(.3, 1.6, .5, 1); }
+html.fx .vid-card:hover .vid-play { scale: 1; }
+html.fx :is(.lib-card, .video-card, .article-index-card, .vid-card) img { transition: scale .5s cubic-bezier(.2, .7, .2, 1); }
+html.fx :is(.lib-card, .video-card, .article-index-card, .vid-card):hover img { scale: 1.05; }
+html.fx :is(.lib-card, .video-card, .article-index-card) { overflow: hidden; }
+html.fx .card-cta { display: inline-block; transition: translate .25s ease; }
+html.fx :is(.course-card, .path-card):hover .card-cta { translate: -5px 0; }
+html.fx .article-body p a:not(.btn) { background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 2px; transition: background-size .3s ease; }
+html.fx .article-body p a:not(.btn):hover { background-size: 100% 2px; }
+
+/* Reading progress bar on lesson pages. */
+.fx-progress {
+  position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 1000; pointer-events: none;
+  background: linear-gradient(90deg, var(--gold), #9fdcc0); transform: scaleX(0); transform-origin: right;
+}
