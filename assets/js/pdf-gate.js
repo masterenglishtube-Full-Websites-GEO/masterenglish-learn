@@ -102,12 +102,16 @@
     button.setAttribute("aria-busy", "true");
     button.textContent = "جارِ تجهيز الملف...";
     try {
-      const res = await fetch(API + "/lead-magnet?file=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + token } });
+      const get = () => fetch(API + "/lead-magnet?file=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + token } });
+      let res = await get();
+      // A server-side hiccup (R2 storage, 19 Dec 2026): wait 2 s and try once more before showing an error.
+      if (res.status >= 500) { await new Promise((r) => setTimeout(r, 2000)); res = await get(); }
       if (res.status === 401) {
         store.del(TOKEN_KEY);
         button.textContent = original;
         return open(id, button);
       }
+      if (res.status === 503) throw new Error("busy");
       if (!res.ok) throw new Error("download_failed");
       const blob = await res.blob();
       const href = URL.createObjectURL(blob);
@@ -126,8 +130,11 @@
       }
     } catch (e) {
       button.textContent = original;
-      if (fromDialog && dialog) setStatus("حدث خطأ أثناء التحميل. حاول مرة أخرى.", "error");
-      else alert("حدث خطأ أثناء التحميل. حاول مرة أخرى.");
+      const msg = e.message === "busy"
+        ? "الملف غير متاح لحظياً بسبب ضغط مؤقت. حاول مرة أخرى بعد دقيقة."
+        : "حدث خطأ أثناء التحميل. حاول مرة أخرى.";
+      if (fromDialog && dialog) setStatus(msg, "error");
+      else alert(msg);
     } finally {
       button.removeAttribute("aria-busy");
     }
