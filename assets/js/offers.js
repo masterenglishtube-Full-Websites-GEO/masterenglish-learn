@@ -34,6 +34,7 @@
     presentations: { name: "أتقن العروض التقديمية في ١٠ أيام", price: 39, page: "products/presentations.html", why: "لتقدّم عرضك بالإنجليزية باحتراف",
       has: ["٨ وحدات و٣٠ درساً", "من المقدمة إلى الأسئلة والأجوبة", "عبارات جاهزة لكل جزء من عرضك"] },
   };
+  window.MEOffers = { COURSES }; // placement.js shows the course that fits right after the test
   const BY_TYPE = { builder: "vocabulary-diet", silent: "commuter-challenge", natural: "pronunciation", pro: "presentations" };
   const BY_PAGE = [[/^\/paths\/pronunciation/, "pronunciation"], [/^\/paths\/work/, "interview"], [/^\/topics\/pronunciation/, "pronunciation"],
     [/^\/topics\/listening/, "ramadan-audio-club"], [/^\/topics\/conversation/, "commuter-challenge"], [/^\/topics\/vocabulary/, "vocabulary-diet"], [/^\/topics\/work/, "presentations"]];
@@ -67,7 +68,12 @@
 
   const link = (c, where) => `${ROOT}${c.page}?utm_source=site&utm_campaign=${where}`;
   function bind(box, c, where) {
-    track("offer_view", where + ":" + c.slug);
+    // Counted when at least half of it is on screen, not on page load (2026-12-22).
+    const seen = () => track("offer_view", where + ":" + c.slug);
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); seen(); } }, { threshold: 0.5 });
+      io.observe(box.firstElementChild || box);
+    } else seen();
     box.addEventListener("click", (e) => { if (e.target.closest("a[data-offer]")) track("offer_click", where + ":" + c.slug); });
   }
 
@@ -95,6 +101,16 @@
     const footer = document.querySelector("footer.site-footer");
     (document.querySelector("main") || document.body).appendChild(end);
     bind(end, c, isList ? "list_end" : "path_end");
+    // One small offer after the first stage: the block at the very end is rarely reached (2026-12-22).
+    const stage1 = document.querySelector("main .stage");
+    if (stage1 && !finished && done < 2) {
+      const early = document.createElement("div");
+      early.className = "mo-mini mo-mini-in";
+      const w = isList ? "list_stage1" : "path_stage1";
+      early.innerHTML = `<a data-offer href="${link(c, w)}">⚡ الطريق الأسرع: <b>${esc(c.name)}</b> · ${c.price}$ · ${esc(c.why)}</a>`;
+      stage1.insertAdjacentElement("afterend", early);
+      bind(early, c, w);
+    }
     if (done >= 2 && !finished) {
       const mini = document.createElement("div");
       mini.className = "mo-mini";
