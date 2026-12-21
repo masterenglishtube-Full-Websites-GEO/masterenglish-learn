@@ -158,7 +158,7 @@
       opts.forEach(function (o, i) {
         var on = S[key].indexOf(o.id || o) > -1;
         h += '<button type="button" class="qz-opt' + (on ? " sel" : "") + '" data-i="' + i + '">' + esc(o.t || o) + '</button>';
-        if (on && cardFn) h += '<div class="qz-card">' + cardFn(o) + '</div>';
+        if (on && cardFn) h += '<div class="qz-card">' + cardFn(o) + (max === 1 ? '<p style="margin:12px 0 0"><button type="button" class="btn btn-primary" data-go>التالي</button></p>' : "") + '</div>';
       });
       if (!cardFn && S[key].length) h += '<div class="qz-card">' + (steps[cur] && steps[cur].cardText ? steps[cur].cardText : "هذه بالضبط الغرف التي بُنيت عليها أمثلة الكورس.") + '</div>';
       el.innerHTML = h;
@@ -167,8 +167,12 @@
           var o = opts[+b.dataset.i], v = o.id || o, arr = S[key], p = arr.indexOf(v);
           if (p > -1) arr.splice(p, 1); else { if (arr.length >= max) arr.shift(); arr.push(v); }
           steps[cur].render(el);
+          var card = max === 1 && el.querySelector(".qz-card");
+          if (card) card.scrollIntoView({ block: "nearest", behavior: "smooth" });
         };
       });
+      var go = el.querySelector("[data-go]");
+      if (go) go.onclick = function () { document.getElementById("next").click(); };
     }, ok: function () { return S[key].length > 0; }, msg: "الرجاء اختيار جواب واحد على الأقل." });
   }
 
@@ -187,7 +191,7 @@
   }
 
   // A1
-  multi("a1", "في عملك بالإنجليزية، أي من هذه يتكرر معك؟", "حتى ٣ إجابات.", PAINS, 3, "pains", function (o) { return o.c; });
+  multi("a1", "في عملك بالإنجليزية، أي من هذه يتكرر معك أكثر؟", "اختر الأقرب إليك.", PAINS, 1, "pains", function (o) { return o.c; });
 
   // A2
   single("a2", "يطلب منك مديرك مهمة إضافية هذا الشهر. ما الجواب الذي يخرج منك عادة؟", "لا يوجد جواب صحيح هنا. المهم ما يحدث فعلاً.",
