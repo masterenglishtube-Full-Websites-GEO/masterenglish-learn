@@ -1583,3 +1583,12 @@ html.fx .article-body p a:not(.btn):hover { background-size: 100% 2px; }
   position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 1000; pointer-events: none;
   background: linear-gradient(90deg, var(--gold), #9fdcc0); transform: scaleX(0); transform-origin: right;
 }
+
+/* Course page: lesson names, purchase terms, answer to the course-question email (2026-12-22) */
+.lesson-list { margin: 20px 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--paper); padding: 0 18px; }
+.lesson-list summary { cursor: pointer; font-weight: 700; padding: 14px 0; min-height: 44px; }
+.lesson-list h3 { font-size: 1rem; margin: 14px 0 6px; }
+.lesson-list h3 small { color: var(--ink-soft); font-weight: 400; }
+.lesson-list ol { margin: 0 0 14px; padding-inline-start: 24px; }
+.buy-terms { font-size: 13px; color: var(--ink-soft); margin: 10px 0 0; }
+.mo-why { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; color: var(--ink); font-size: 15px; line-height: 1.8; text-align: start; }

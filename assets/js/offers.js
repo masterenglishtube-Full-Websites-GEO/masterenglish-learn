@@ -240,7 +240,29 @@
     v.addEventListener("ended", () => { if (!done) { done = true; track("video_play", "trailer_end:" + PATH); } });
   }
 
+  // ---- 5. answer to "what is stopping you?" from the course-question email (?why=price|card|fit|later) ----
+  function whyAnswer() {
+    const why = new URLSearchParams(location.search).get("why");
+    const SAY = {
+      price: `شكراً على صراحتك. ابدأ بالدروس المجانية المرتبة، فهي تكفيك إن كنت منتظماً: <a href="${ROOT}paths/index.html">المسارات المجانية</a>.`,
+      card: `جرّب بطاقة أخرى، أو تأكد أن بطاقتك مفعّلة للشراء من الإنترنت ومن خارج بلدك. إذا لم تنجح، راسل noor@masterenglish.me ونساعدك.`,
+      fit: `اختبار المستوى المجاني يقترح عليك الكورس الأنسب من إجاباتك: <a href="${ROOT}placement-test.html">ابدأ الاختبار</a> (١٠ دقائق).`,
+      later: `خذ وقتك. وإذا خطر لك سؤال، راسل noor@masterenglish.me.`,
+    };
+    if (!Object.prototype.hasOwnProperty.call(SAY, why || "")) return;
+    track("next_step", "why:" + why + ":" + (PATH.split("/").pop() || "").replace(".html", ""));
+    try { const u = new URL(location.href); u.searchParams.delete("why"); history.replaceState(null, "", u); } catch (e) {} // a reload doesn't count twice
+    const h1 = document.querySelector("main h1");
+    if (!h1) return;
+    const box = document.createElement("div");
+    box.className = "mo-why";
+    box.setAttribute("role", "status");
+    box.innerHTML = `<b>وصل جوابك.</b> ${SAY[why]}`;
+    h1.insertAdjacentElement("beforebegin", box);
+  }
+
   function init() {
+    whyAnswer();
     trailerTracking();
     buyShortcuts();
     productPage();
