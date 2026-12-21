@@ -263,6 +263,9 @@
       if (!seen.has(k)) { seen.add(k); items.push(a); }
     });
     if (items.length < 3) return;
+    // The same two numbers as the top of the page: videos, then articles (2026-12-22).
+    const nv = items.filter((a) => a.dataset.video).length, na = items.length - nv;
+    const countText = `${AR(nv)} ${nv <= 10 ? "دروس" : "درساً"} بالفيديو` + (na ? ` و${na === 1 ? "مقال واحد" : na === 2 ? "مقالان" : `${AR(na)} ${na <= 10 ? "مقالات" : "مقالاً"}`}` : "");
     const box = document.createElement("div");
     box.className = "mp-path";
     const hero = document.querySelector("main .article-hero, main .hub-hero, main section");
@@ -272,7 +275,7 @@
       const done = items.filter((a) => a.dataset.article ? Object.keys(s.read || {}).some((p) => p.endsWith("/articles/" + a.dataset.article + ".html")) : !!(s.watched || {})[a.dataset.video]).length;
       const pct = Math.round(done / items.length * 100), left = items.length - done;
       box.innerHTML = `<div class="wrap"><div class="mp-path-card">
-        <div class="mp-path-top"><b>${done ? `أنهيت ${AR(pct)}٪ من ${m[1] === "plans" ? "قائمتك" : "هذا المسار"}` : `${AR(items.length)} درساً في ${m[1] === "plans" ? "قائمتك" : "هذا المسار"}`}</b>
+        <div class="mp-path-top"><b>${done ? `أنهيت ${AR(pct)}٪ من ${m[1] === "plans" ? "قائمتك" : "هذا المسار"}` : `${m[1] === "plans" ? "قائمتك" : "هذا المسار"}: ${countText}`}</b>
         <span>${!done ? "ابدأ بالدرس الأول، ويحفظ الموقع تقدّمك" : left === 0 ? "🏆 أنهيته كاملاً!" : left <= 3 ? `🏁 بقي ${AR(left)} ${left === 1 ? "درس واحد" : "دروس"} فقط!` : `${AR(done)} من ${AR(items.length)} · بقي ${AR(left)}`}</span></div>
         <div class="mp-bar"><span style="width:${Math.max(pct, done ? 3 : 0)}%"></span></div>
         ${left === 0 ? `<button type="button" class="btn btn-primary mp-path-share">🏆 احصل على بطاقة إنجازك</button>` : ""}

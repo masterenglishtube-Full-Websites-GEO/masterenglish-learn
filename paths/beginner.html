@@ -154,12 +154,17 @@
     <div class="wrap">
       <p class="breadcrumb"><a href="../index.html">الرئيسية</a> ← <a href="../paths/index.html">مسارات التعلم</a> ← مسار المبتدئين</p>
       <h1>مسار المبتدئين: من الصفر إلى أول محادثة</h1>
-      <p class="article-meta"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M13 3.055a9 9 0 1 0 7.941 7.945"/><path d="M15 6v3h3l3 -3h-3v-3z"/><path d="M15 9l-3 3"/></svg> المستوى: A1–A2</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13 -8z"/></svg> ١٣٠ درساً</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z"/><path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z"/></svg> نحو ٢٨ ساعة</span><span>مجاني بالكامل</span></p>
+      <p class="article-meta"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M13 3.055a9 9 0 1 0 7.941 7.945"/><path d="M15 6v3h3l3 -3h-3v-3z"/><path d="M15 9l-3 3"/></svg> المستوى: A1–A2</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13 -8z"/></svg> ١٣٠ درساً بالفيديو و٧ مقالات</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z"/><path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z"/></svg> نحو ٢٨ ساعة</span><span>مجاني بالكامل</span></p>
     </div>
   </section>
   <section class="article-body">
     <div class="wrap prose" style="max-width:1100px;">
       <p class="lead">لمن يبدأ من الصفر أو يشعر أن أساسه ضعيف. ستتعلم القراءة والنطق، ثم أشهر الكلمات في جمل، ثم تكوين جمل عن حياتك اليومية، مع قصص مسلية تثبّت ما تعلمته.</p>
+      <div class="next-up" id="nextUp" data-from="2" style="background:var(--accent-light); border-radius:var(--radius); padding:16px 18px; margin:0 0 22px;">
+        <h2 style="margin:0 0 6px; font-size:19px;">ابدأ من هنا: الدرس الأول</h2>
+        <p style="margin:0 0 12px;">تعلم اللغة الإنجليزية من الصفر حتى الإتقان: كورس كامل في القراءة والنطق للمبتدئين الجزء 1</p>
+        <a class="btn btn-primary" href="#stage-2">ابدأ الدرس الأول</a>
+      </div>
       <p>كيف تستعمل المسار: اتبع المراحل بالترتيب، شاهد الدروس على يوتيوب واقرأ المقالات، وستظهر علامة ✓ على كل ما أنهيته هنا. <a href="../placement-test.html">لست متأكداً من مستواك؟</a></p>
       <div class="stage" data-stage id="stage-1">
         <h2><span class="stage-num">١</span>اعرف من أين تبدأ</h2>
@@ -391,16 +396,19 @@
   function nextUp() {
     const box = document.getElementById("nextUp"); if (!box) return;
     const items = [...document.querySelectorAll("[data-stage] [data-video], [data-stage] [data-article]")];
-    const next = items.find((a) => !a.querySelector(".done"));
+    // data-from: the beginner path opens on its first real lesson, not on "find your level".
+    const from = box.dataset.from ? document.getElementById("stage-" + box.dataset.from) : null, open = (a) => !a.querySelector(".done");
+    const isPath = /\/paths\//.test(location.pathname);
+    const next = (isPath && (items.find((a) => a.dataset.video && open(a) && (!from || from.contains(a) || from.compareDocumentPosition(a) & 4)))) || items.find(open);
     const AR = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
     const doneN = items.length - items.filter((a) => !a.querySelector(".done")).length;
     if (!next) { box.querySelector("h2").textContent = "أنهيت القائمة كاملة 🎉"; box.querySelector("p").textContent = "أحسنت! خذ الاختبار مجدداً لترى تقدّمك."; box.querySelector("a").href = "../placement-test.html"; box.querySelector("a").textContent = "اختبر مستواك من جديد"; return; }
     const t = (next.querySelector("strong, h3, .lib-title") || next).textContent.trim().replace(/✓.*$/, "").slice(0, 110);
-    box.querySelector("h2").textContent = doneN ? "تابع من حيث توقفت" : "ابدأ من هنا: الخطوة الأولى";
+    box.querySelector("h2").textContent = doneN ? "تابع من حيث توقفت" : isPath ? "ابدأ من هنا: الدرس الأول" : "ابدأ من هنا: الخطوة الأولى";
     box.querySelector("p").textContent = (doneN ? `أنهيت ${AR(doneN)} من ${AR(items.length)}. التالي: ` : "") + t;
     const a = box.querySelector("a"); a.href = next.getAttribute("href"); if (next.target) a.target = next.target;
     a.textContent = next.dataset.video ? "▶ شاهد الدرس" : "📖 اقرأ الدرس";
-    a.onclick = () => window.MELearner && window.MELearner.track("next_step", "plan_next:" + location.pathname.split("/").pop());
+    a.onclick = () => window.MELearner && window.MELearner.track("next_step", (isPath ? "path_next:" : "plan_next:") + location.pathname.split("/").pop());
   }
   document.addEventListener("DOMContentLoaded", () => { tick(); nextUp(); });
   document.addEventListener("me:progress", () => { tick(); nextUp(); });

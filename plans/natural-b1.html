@@ -151,7 +151,7 @@
     <div class="wrap">
       <p class="breadcrumb"><a href="../index.html">الرئيسية</a> ← <a href="../plans/index.html">قوائم حسب نوعك</a> ← قائمة B1 الخاصة بـ«المتكلّم العفوي»</p>
       <h1>قائمة B1 الخاصة بـ«المتكلّم العفوي»: خطة تعلم مرتبة لمستوى B1</h1>
-      <p class="article-meta"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M13 3.055a9 9 0 1 0 7.941 7.945"/><path d="M15 6v3h3l3 -3h-3v-3z"/><path d="M15 9l-3 3"/></svg> المستوى: B1</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13 -8z"/></svg> ٢١ درساً</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z"/><path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z"/></svg> نحو ٥ ساعة</span><span>مجانية بالكامل</span></p>
+      <p class="article-meta"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M13 3.055a9 9 0 1 0 7.941 7.945"/><path d="M15 6v3h3l3 -3h-3v-3z"/><path d="M15 9l-3 3"/></svg> المستوى: B1</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13 -8z"/></svg> ٢١ درساً بالفيديو و٧ مقالات</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z"/><path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z"/></svg> نحو ٥ ساعات</span><span>مجانية بالكامل</span></p>
     </div>
   </section>
   <section class="article-body">
@@ -296,16 +296,19 @@
   function nextUp() {
     const box = document.getElementById("nextUp"); if (!box) return;
     const items = [...document.querySelectorAll("[data-stage] [data-video], [data-stage] [data-article]")];
-    const next = items.find((a) => !a.querySelector(".done"));
+    // data-from: the beginner path opens on its first real lesson, not on "find your level".
+    const from = box.dataset.from ? document.getElementById("stage-" + box.dataset.from) : null, open = (a) => !a.querySelector(".done");
+    const isPath = /\/paths\//.test(location.pathname);
+    const next = (isPath && (items.find((a) => a.dataset.video && open(a) && (!from || from.contains(a) || from.compareDocumentPosition(a) & 4)))) || items.find(open);
     const AR = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
     const doneN = items.length - items.filter((a) => !a.querySelector(".done")).length;
     if (!next) { box.querySelector("h2").textContent = "أنهيت القائمة كاملة 🎉"; box.querySelector("p").textContent = "أحسنت! خذ الاختبار مجدداً لترى تقدّمك."; box.querySelector("a").href = "../placement-test.html"; box.querySelector("a").textContent = "اختبر مستواك من جديد"; return; }
     const t = (next.querySelector("strong, h3, .lib-title") || next).textContent.trim().replace(/✓.*$/, "").slice(0, 110);
-    box.querySelector("h2").textContent = doneN ? "تابع من حيث توقفت" : "ابدأ من هنا: الخطوة الأولى";
+    box.querySelector("h2").textContent = doneN ? "تابع من حيث توقفت" : isPath ? "ابدأ من هنا: الدرس الأول" : "ابدأ من هنا: الخطوة الأولى";
     box.querySelector("p").textContent = (doneN ? `أنهيت ${AR(doneN)} من ${AR(items.length)}. التالي: ` : "") + t;
     const a = box.querySelector("a"); a.href = next.getAttribute("href"); if (next.target) a.target = next.target;
     a.textContent = next.dataset.video ? "▶ شاهد الدرس" : "📖 اقرأ الدرس";
-    a.onclick = () => window.MELearner && window.MELearner.track("next_step", "plan_next:" + location.pathname.split("/").pop());
+    a.onclick = () => window.MELearner && window.MELearner.track("next_step", (isPath ? "path_next:" : "plan_next:") + location.pathname.split("/").pop());
   }
   document.addEventListener("DOMContentLoaded", () => { tick(); nextUp(); });
   document.addEventListener("me:progress", () => { tick(); nextUp(); });
