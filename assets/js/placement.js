@@ -1,7 +1,7 @@
 // Placement test (placement-test.html): 25 questions, then 5 goals questions (each answer
-// picks the next question), then the result is emailed -- level, learner type, personal list,
-// recommended course, answers with explanations -- via the Worker's /placement/result. The
-// page never shows the level itself, so the visitor has to give a real address to see it.
+// picks the next question), then an email address. The level, learner type, first lesson and the
+// course that fits are shown right away (2026-12-22: about 4 in 10 never clicked through from the
+// email); the answers with explanations go by email, via the Worker's /placement/result.
 // Answers are picked, then confirmed with «تأكيد»; «رجوع» goes back to change one.
 (function () {
   const QUESTIONS = JSON.parse(document.getElementById("ptQuestions").textContent);
@@ -108,7 +108,7 @@
     });
   }
 
-  // What the plan covers, shown before the email step; the level and type stay for the email.
+  // What the plan covers, shown before the email step.
   function teaser() {
     const label = (qid) => { const q = GOALS.q[qid], o = q && q.o.find((x) => x.id === gAns[qid]); return o ? o.t : ""; };
     const second = gPath[1] ? label(gPath[1]) : "";
@@ -117,8 +117,8 @@
       ["هدفك", [label("goal"), second].filter(Boolean).join(" · ")],
       ["وقت تعلّمك", label("time")],
     ].filter((c) => c[1]).map((c) => `<div><span>${c[0]}</span><b>${esc(c[1])}</b></div>`);
-    cells.push(`<div><span>مستواك ونوعك كمتعلم</span><b class="pt-lock">●●● · ●●●●●</b><small>في رسالتك</small></div>`);
-    cells.push(`<div><span>قائمة دروسك</span><b>مرتبة لمستواك ونوعك</b><small>في رسالتك</small></div>`);
+    cells.push(`<div><span>مستواك ونوعك كمتعلم</span><b class="pt-lock">●●● · ●●●●●</b><small>في الخطوة التالية</small></div>`);
+    cells.push(`<div><span>قائمة دروسك</span><b>مرتبة لمستواك ونوعك</b><small>في الخطوة التالية</small></div>`);
     $("ptTeaser").innerHTML = cells.join("");
   }
 
@@ -154,7 +154,7 @@
 
   function levelFor(s) { return s <= 5 ? "A1" : s <= 10 ? "A2" : s <= 15 ? "B1" : s <= 20 ? "B2" : "C1"; }
 
-  // The result is not shown here: it is emailed, so the address must be real.
+  // The result is shown once the Worker has accepted and emailed it (see sent()).
   function finish() {
     score = answers.filter((a, k) => a === QUESTIONS[k].a).length;
     level = levelFor(score);
@@ -188,7 +188,7 @@
 
   async function send(extra, statusEl) {
     statusEl = statusEl || $("ptStatus");
-    status(statusEl, "جارِ إرسال النتيجة إلى بريدك...");
+    status(statusEl, "جارِ تحضير نتيجتك...");
     document.querySelectorAll("#ptGate button, #ptSent button").forEach((b) => { b.disabled = true; });
     const headers = { "Content-Type": "application/json" };
     if (extra.use_account) headers.Authorization = "Bearer " + store.get("me_auth_token");
@@ -219,13 +219,56 @@
     $("ptOpenMail").hidden = !inbox;
     if (inbox) $("ptOpenMail").href = inbox;
     if (window.MELearner) window.MELearner.setLevel(level, score, d && d.avatar ? { avatar: d.avatar, list: d.list, rec: d.rec || null } : null);
-    sampleLesson();
+    showResult(d || {});
+    sampleLesson((d || {}).rec);
+    $("pt").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // Level, type and the first lesson of their own list, on the page itself.
+  const LEVEL_NAMES = { A1: "مبتدئ", A2: "مبتدئ متقدم", B1: "متوسط", B2: "فوق المتوسط", C1: "متقدم" };
+  function showResult(d) {
+    const T = (x) => window.MELearner && window.MELearner.track("next_step", x);
+    const type = (GOALS.types || {})[d.avatar];
+    const list = /^[a-z]+-[abc][12]$/.test(d.list || "") ? `plans/${d.list}.html` : "paths/index.html";
+    $("ptResult").innerHTML = `<div class="pt-res">
+      <p style="margin:0;">مستواك التقريبي</p><span class="lv">${level}</span>
+      <h2>${LEVEL_NAMES[level]}${type ? ` · «${type.name}»` : ""}</h2>
+      ${type ? `<p>${type.focus}</p>` : ""}
+      <p class="first" id="ptFirst" hidden></p>
+      <a class="btn btn-primary btn-lg" id="ptStart1" href="${list}">ابدأ الدرس الأول ←</a><br>
+      <a class="pt-link" id="ptList" href="${list}">افتح قائمة دروسي كاملة</a></div>`;
+    $("ptStart1").addEventListener("click", () => T("result:lesson1"));
+    $("ptList").addEventListener("click", () => T("result:list"));
+    T("result:shown");
+    if (!d.list) return;
+    // The first item of the list (same file the comeback emails use): [id or path, title, address].
+    fetch("plans/lessons.json").then((r) => r.json()).then((all) => {
+      const first = (all[d.list] || []).find((x) => level !== "A1" || !/where-to-start|4iIxIdzxbzI/.test(x[0]));
+      if (!first || !/^https:\/\/www\.(masterenglish\.me|youtube\.com)\//.test(first[2])) return;
+      $("ptFirst").textContent = "درسك الأول: " + first[1]; $("ptFirst").hidden = false;
+      const a = $("ptStart1");
+      a.href = first[2].replace("https://www.masterenglish.me/", "");
+      if (/youtube/.test(first[2])) { a.target = "_blank"; a.rel = "noopener"; }
+    }).catch(() => {});
+  }
+
+  // The course their answers point to, with the reason in their own words.
+  function courseCard(rec) {
+    const all = (window.MEOffers || {}).COURSES || {};
+    const g = goals();
+    const why = ((GOALS.why || []).find(([q, o, slug]) => g[q] === o && slug === rec) || [])[3];
+    if (rec === "pace") {
+      return { page: "pace-executive.html", cta: "تعرّف على PACE", html: `<h3>لأنك تعمل في منصب قيادي</h3><p>PACE تدريب فردي مباشر مع نور، على اجتماعاتك وعروضك الحقيقية. بالتقديم، ويبدأ بمكالمة تشخيص قصيرة.</p>` };
+    }
+    const c = all[rec] || all.pronunciation;
+    if (!c) return { page: "courses.html", cta: "شاهد الكورسات", html: "<h3>كورسات أتقن الإنجليزية</h3><p>لكل هدف كورس مرتب بالشرح العربي.</p>" };
+    return { page: c.page, cta: "شاهد الكورس", html: `<h3>الكورس الذي يناسب إجاباتك: <bdi>${c.name}</bdi></h3><p>${why ? `من إجاباتك: ${why}.` : c.why + "."}</p><p>${c.has.slice(0, 2).join(" · ")} · ${c.price}$ مرة واحدة.</p>` };
   }
 
   // A 2-minute free lesson right after the result (Noor, 2026-11-15): celebrate finishing the test,
   // teach one surprising thing (the American flap T), give one thing to solve, celebrate the try,
   // then celebrate the right answer. Ends with the full lesson and the pronunciation course.
-  function sampleLesson() {
+  function sampleLesson(rec) {
     if ($("ptSample")) return;
     const T = (type, target) => window.MELearner && window.MELearner.track(type, target);
     const say = (t) => window.MELearner && window.MELearner.speak(t);
@@ -256,7 +299,7 @@
     box.id = "ptSample";
     box.innerHTML = `
       <div class="ps-card ps-cheer"><span class="big">🎉</span><h3>أحسنت! أنهيت الاختبار كاملاً</h3>
-        <p>كثيرون يبدؤون ولا يكملون، وأنت أكملت. وأثناء انتظار رسالتك، خذ هدية صغيرة: درس من دقيقتين.</p></div>
+        <p>كثيرون يبدؤون ولا يكملون، وأنت أكملت. خذ هدية صغيرة: درس من دقيقتين.</p></div>
       <div class="ps-card"><h3>لماذا يقول الأمريكي water «وُدَر»؟</h3>
         <p>حين يأتي حرف T بين حرفين متحركين، ولا يكون في مقطع مشدد، يلفظه الأمريكيون مثل D خفيفة وسريعة. لهذا قد لا تعرف كلمة تحفظها جيداً حين تسمعها في فيلم.</p>
         <div class="ps-say">
@@ -291,15 +334,16 @@
       $("psWin").className = "ps-msg win";
       $("psWin").innerHTML = "✅ إجابة صحيحة! <span lang=\"en\">city</span> تُسمع «سِدي». أذنك الآن تلتقط ما لا ينتبه له أغلب المتعلمين.";
       T("quiz_done", "sample_flap_t:right");
-      const next = document.createElement("div");
-      next.className = "ps-card";
-      next.innerHTML = `<h3>هذا درس واحد من طريقة كاملة</h3>
-        <p>في كورس «أسرار النطق الأمريكي» ٤٤ درساً مثل هذا، بالشرح العربي وخطوة بخطوة، لتفهم الأمريكيين ويفهموك من أول مرة.</p>
-        <div class="ps-next"><a class="btn btn-primary" href="products/pronunciation.html" data-next="sample:course">شاهد الكورس</a>
-        <a class="btn btn-ghost" href="lessons/american-t-sound-pronunciation.html" data-next="sample:lesson">الدرس المجاني الكامل عن T</a></div>`;
-      $("psQ").after(next);
-      next.querySelectorAll("[data-next]").forEach((a) => a.addEventListener("click", () => T("next_step", a.dataset.next)));
     }));
+    // Always there, not only after the right answer (2026-12-22).
+    const next = document.createElement("div");
+    next.className = "ps-card";
+    const c = courseCard(rec);
+    next.innerHTML = `${c.html}
+      <div class="ps-next"><a class="btn btn-primary" href="${c.page}?utm_source=site&utm_campaign=test_result" data-next="sample:course:${rec || ""}">${c.cta}</a>
+      <a class="btn btn-ghost" href="lessons/american-t-sound-pronunciation.html" data-next="sample:lesson">الدرس المجاني الكامل عن T</a></div>`;
+    $("psQ").after(next);
+    next.querySelectorAll("[data-next]").forEach((a) => a.addEventListener("click", () => T("next_step", a.dataset.next)));
     T("next_step", "sample:shown");
   }
 
