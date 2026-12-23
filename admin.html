@@ -275,6 +275,7 @@
     <div class="admin-nav-inner" id="adminNav">
       <button type="button" data-go="overview">📊 نظرة عامة</button>
       <button type="button" data-go="leads">🎯 فرص البيع</button>
+      <button type="button" data-go="recordings">🎙️ التسجيلات<span class="count" id="recCount" hidden></span></button>
       <button type="button" data-go="data">📈 البيانات</button>
       <button type="button" data-go="typed">💬 ماذا يكتب الزوار<span class="count" id="typedCount" hidden></span></button>
       <button type="button" data-go="people">👥 الناس</button>
@@ -297,6 +298,21 @@
     </div>
     <p class="lead-note">يُحسب كل صباح لكل شخص نعرف بريده، من آخر ٦٠ يوماً: بدء الدفع أو تركه، صفحات المنتجات التي قرأها، الروابط التي ضغطها في رسائلنا، نتيجة اختبار المستوى وهدفه ومتى يحتاج الإنجليزية، وعودته للموقع. الإشارة الأحدث أقوى. لكل شخص المنتج الأنسب له مما لا يملكه، ورسالة مقترحة مكتوبة من بياناته. <b>لا يُرسل شيء إلا حين تضغط «أرسل».</b> من تراسله أو تتخطاه يغيب عن القائمة ١٤ يوماً.</p>
     <div id="leadsList"><p class="lead-note">جارِ التحميل...</p></div>
+  </div>
+
+  <div class="admin-section" data-view="recordings">
+    <h2><span class="icon">🎙️</span> التسجيلات التي تنتظر تصحيحك</h2>
+    <p class="lead-note">هدية من يشتري كورساً خلال أسبوع من اختباره. اسمعي التسجيل، واكتبي أهم ٣ تصحيحات خلال ٥ أيام عمل. حين تضغطين «أرسل التصحيح» تصله رسالة، ويقرأ التصحيح في صفحته الخاصة. يُحذف كل تسجيل بعد ٩٠ يوماً.</p>
+    <div id="recList"><p class="lead-note">جارِ التحميل...</p></div>
+    <details>
+      <summary>أضيفي الهدية يدوياً (دفع ببريد آخر أو بطريقة أخرى)</summary>
+      <div class="lead-actions">
+        <input type="email" id="recAddEmail" dir="ltr" placeholder="البريد" aria-label="بريد الطالب" style="padding:8px 10px;">
+        <select id="recAddCourse" aria-label="الكورس" style="padding:8px 10px;"></select>
+        <button type="button" id="recAdd">أضف وأرسل الرابط</button>
+        <span class="lead-status" id="recAddStatus"></span>
+      </div>
+    </details>
   </div>
 
   <div class="admin-section" data-view="overview">
@@ -611,13 +627,14 @@
     loadAffiliates();
     loadEligibleAffiliateSales();
     loadTyped();
+    loadRecordings();
     let last = null;
     try { last = localStorage.getItem("me_admin_view"); } catch (e) {}
     showView(location.hash.slice(1) || last || "overview");
   }
 
   // ---------- section buttons: one area at a time (remembers the last one; #typed etc. in the address) ----------
-  const VIEWS = ["overview", "leads", "data", "typed", "people", "setup"];
+  const VIEWS = ["overview", "leads", "recordings", "data", "typed", "people", "setup"];
   function showView(name) {
     if (!VIEWS.includes(name)) name = "overview";
     document.querySelectorAll("[data-view]").forEach((el) => { el.hidden = el.dataset.view !== name; });
@@ -719,6 +736,74 @@
     });
   }
   document.getElementById("leadsRefresh").addEventListener("click", () => loadLeads(true));
+
+  // Recordings to correct (the welcome gift): listen, write 3 corrections, send.
+  async function loadRecordings() {
+    const box = document.getElementById("recList"), badge = document.getElementById("recCount");
+    let data;
+    try { data = await api("/admin/api/recordings"); } catch (e) { data = {}; }
+    if (!data.recordings) { box.innerHTML = '<p class="lead-note">تعذّر التحميل.</p>'; return; }
+    const waiting = data.recordings.filter((r) => r.status === "received").length;
+    badge.hidden = !waiting; badge.textContent = waiting;
+    document.getElementById("recAddCourse").innerHTML = Object.entries(data.courses).map(([s, n]) => `<option value="${escH(s)}">${escH(n)}</option>`).join("");
+    if (!data.recordings.length) { box.innerHTML = '<p class="lead-note">لا تسجيلات بعد.</p>'; return; }
+    const state = (r) => r.status === "received" ? (r.late ? `متأخر! كان الموعد ${r.reply_by}` : `الرد حتى ${r.reply_by}`)
+      : r.status === "answered" ? "تم التصحيح" : r.closed ? "انتهى موعد الإرسال ولم يرسل" : `ننتظر تسجيله حتى ${r.send_by}${r.status === "redo" ? " (إعادة)" : ""}`;
+    box.innerHTML = data.recordings.map((r) => `
+      <div class="lead-card" data-id="${r.id}">
+        <div class="lead-top">
+          <div class="lead-who"><b>${escH(r.name || r.email)}</b><span>${escH(r.email)}${r.level ? " · " + escH(r.level) : ""}</span></div>
+          <div class="lead-prod">${escH(r.course)}</div>
+        </div>
+        <p class="lead-note"${r.late ? ' style="color:#b23b3b; font-weight:700;"' : ""}>${escH(state(r))}${r.mail_pending ? " · الرسالة إليه لم تخرج بعد، نعيد المحاولة صباحاً" : ""}</p>
+        ${["received", "answered"].includes(r.status) ? `<details${r.status === "received" ? " open" : ""}>
+          <summary>${r.status === "received" ? "اسمعي وصحّحي" : "التصحيح المرسل"}</summary>
+          <p dir="ltr" style="text-align:left;">${escH(r.text)}</p>
+          <p class="lead-note" dir="ltr" style="text-align:left;"><b>Listen for:</b> ${escH(r.listen)}</p>
+          ${r.has_audio ? '<div class="lead-actions"><button type="button" class="play">▶ اسمعي التسجيل</button></div>' : '<p class="lead-note">حُذف التسجيل بعد ٩٠ يوماً.</p>'}
+          ${[0, 1, 2].map((i) => `<textarea class="fix" dir="auto" style="min-height:70px;" placeholder="التصحيح ${["الأول (الأهم)", "الثاني", "الثالث"][i]}">${escH(r.fixes[i] || "")}</textarea>`).join("")}
+          <textarea class="note" dir="auto" style="min-height:50px;" placeholder="ملاحظة قصيرة (اختياري)">${escH(r.note || "")}</textarea>
+          <div class="lead-actions">
+            <button type="button" class="send">${r.status === "received" ? "أرسل التصحيح" : "احفظ التعديل"}</button>
+            ${r.status === "received" ? '<button type="button" class="redo">ليس النص المطلوب، اطلبي إعادته</button>' : ""}
+            <span class="lead-status"></span>
+          </div>
+        </details>` : ""}
+      </div>`).join("");
+    box.querySelectorAll(".lead-card").forEach((card) => {
+      const id = card.dataset.id, status = card.querySelector(".lead-status");
+      const on = (sel, fn) => { const b = card.querySelector(sel); if (b) b.addEventListener("click", () => fn(b)); };
+      on(".play", async (b) => {
+        b.disabled = true; b.textContent = "جارِ التحميل...";
+        const res = await fetch(API + "/admin/api/recording/audio?id=" + id, { headers: { Authorization: "Bearer " + getToken() } }).catch(() => null);
+        if (!res || !res.ok) { b.disabled = false; b.textContent = "تعذّر التحميل، حاولي مرة أخرى"; return; }
+        const a = document.createElement("audio");
+        a.controls = true; a.autoplay = true; a.style.width = "100%"; a.src = URL.createObjectURL(await res.blob());
+        b.parentNode.replaceWith(a);
+      });
+      on(".send", async (b) => {
+        const fixes = [...card.querySelectorAll(".fix")].map((t) => t.value.trim());
+        if (fixes.some((f) => !f)) { status.textContent = "اكتبي التصحيحات الثلاثة أولاً."; return; }
+        b.disabled = true; status.textContent = "جارِ الإرسال...";
+        const r = await apiSend("/admin/api/recording/reply", "POST", { id, fixes, note: card.querySelector(".note").value }).catch(() => ({}));
+        if (r.ok && !r.updated) return loadRecordings();
+        b.disabled = false; status.textContent = r.ok ? "حُفظ ✓" : "لم يُحفظ. حاولي مرة أخرى.";
+      });
+      on(".redo", async (b) => {
+        if (!confirm("نرسل له طلب إعادة التسجيل، ويُحذف هذا التسجيل. متأكدة؟")) return;
+        b.disabled = true;
+        const r = await apiSend("/admin/api/recording/redo", "POST", { id }).catch(() => ({}));
+        if (r.ok) loadRecordings(); else { b.disabled = false; status.textContent = "لم ينجح الطلب. حاولي مرة أخرى."; }
+      });
+    });
+  }
+  document.getElementById("recAdd").addEventListener("click", async () => {
+    const st = document.getElementById("recAddStatus");
+    st.textContent = "...";
+    const r = await apiSend("/admin/api/recording/add", "POST", { email: document.getElementById("recAddEmail").value, product: document.getElementById("recAddCourse").value }).catch(() => ({}));
+    st.textContent = r.ok ? "أُضيفت ✓" : { unknown_email: "هذا البريد غير موجود عندنا.", already_has_gift: "عنده الهدية من قبل." }[r.error] || "لم ينجح الطلب.";
+    if (r.ok) loadRecordings();
+  });
 
   // Daily health check (Worker cron): a red bar only when the last check found a problem.
   function renderHealth(h) {

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سجّل النص | Master English أتقن الإنجليزية</title>
+<meta name="description" content="صفحتك الخاصة لإرسال تسجيلك وقراءة التصحيح.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
+<link rel="stylesheet" href="assets/css/style.css?v=2026122201">
+<style>
+  .rec-wrap { max-width: 680px; margin: 0 auto; padding: 0 20px 70px; }
+  .rec-text { direction: ltr; text-align: left; font-size: 20px; line-height: 1.8; background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; margin: 0 0 22px; }
+  .rec-box { text-align: center; }
+  .rec-time { font-size: 34px; font-weight: 800; direction: ltr; margin: 14px 0; }
+  .rec-time.on { color: #c9522a; }
+  .rec-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+  .rec-box audio { width: 100%; margin: 10px 0; }
+  .rec-note { color: var(--ink-soft); font-size: 14.5px; margin: 14px 0; }
+  .rec-msg { font-weight: 700; min-height: 1.6em; }
+  .rec-msg.err { color: #b3261e; }
+  .rec-fix { background: var(--paper); border: 1px solid var(--border); border-right: 4px solid var(--accent); border-radius: var(--radius-sm); padding: 14px 18px; margin: 0 0 12px; }
+  .rec-fix b { display: block; margin-bottom: 4px; }
+  .rec-fix div { white-space: pre-wrap; unicode-bidi: plaintext; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a href="index.html" class="brand">
+      <img src="assets/images/avatar-96.jpg" alt="Master English أتقن الإنجليزية" class="brand-avatar" width="38" height="38">
+      <span class="brand-name">Master English <span class="brand-name-ar">أتقن الإنجليزية</span></span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero" style="text-align:center;">
+    <div class="wrap" style="max-width:640px;">
+      <h1 id="recTitle">صفحتك الخاصة</h1>
+      <p class="hero-sub" id="recSub">جارِ التحميل...</p>
+    </div>
+  </section>
+
+  <div class="rec-wrap">
+    <div id="recFixes"></div>
+    <div class="rec-text" id="recText" hidden></div>
+    <div class="rec-box" id="recBox" hidden>
+      <div class="rec-time" id="recTime">0:00</div>
+      <div class="rec-actions">
+        <button type="button" class="btn btn-primary" id="recStart">ابدأ التسجيل</button>
+        <button type="button" class="btn btn-primary" id="recStop" hidden>أوقف التسجيل</button>
+      </div>
+      <div id="recReady" hidden>
+        <audio id="recPlay" controls></audio>
+        <div class="rec-actions"><button type="button" class="btn btn-primary" id="recSend">أرسل التسجيل إلى نور</button></div>
+      </div>
+      <p class="rec-note">لا يعمل التسجيل عندك؟ <label for="recFile" style="text-decoration:underline; cursor:pointer;">اختر ملفاً صوتياً من جهازك</label></p>
+      <input type="file" id="recFile" accept="audio/*" hidden>
+      <p class="rec-note" id="recKeep"></p>
+    </div>
+    <p class="rec-msg" id="recMsg" role="status" style="text-align:center;"></p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var API = "https://soft-wave-c3e8-masterenglish-fulfillment.masterenglishtube.workers.dev";
+  var MAX_SECONDS = 90; // the email says one minute; slow readers are not cut off
+  // The private link keeps its token after "#", so it is never sent to the web server or saved in visit logs.
+  var token = (location.hash.match(/t=([^&]+)/) || [])[1] || "";
+  var $ = function (id) { return document.getElementById(id); };
+  var blob = null, recorder = null, stream = null, timer = null, started = 0;
+  var ar = function (n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
+
+  function say(text, bad) { $("recMsg").textContent = text || ""; $("recMsg").className = "rec-msg" + (bad ? " err" : ""); }
+  function head(title, sub) { $("recTitle").textContent = title; $("recSub").textContent = sub; }
+
+  function show(d) {
+    var ready = d.status === "answered";
+    $("recText").textContent = d.text;
+    $("recText").hidden = false;
+    $("recBox").hidden = !d.can_send;
+    $("recKeep").textContent = "نستعمل تسجيلك للتصحيح فقط، ولا ننشره، ونحذفه بعد " + ar(d.keep_days) + " يوماً.";
+    if (ready) {
+      head("تصحيح تسجيلك", "ابدأ بالتصحيح الأول فقط هذا الأسبوع، ثم انتقل إلى الثاني.");
+      var names = ["التصحيح الأول", "التصحيح الثاني", "التصحيح الثالث"], items = d.fixes.map(function (f, i) { return [names[i], f]; });
+      if (d.note) items.push(["ملاحظة من نور", d.note]);
+      items.forEach(function (it) {
+        var box = document.createElement("div"), b = document.createElement("b"), t = document.createElement("div");
+        box.className = "rec-fix"; b.textContent = it[0]; t.textContent = it[1];
+        box.append(b, t); $("recFixes").append(box);
+      });
+    } else if (d.status === "received") {
+      head("وصل تسجيلك", "تسمعه نور بنفسها، ويصلك التصحيح بالبريد حتى يوم " + d.reply_by + ".");
+    } else if (!d.can_send) {
+      head("انتهى موعد الإرسال", "كان آخر موعد لإرسال التسجيل يوم " + d.send_by + ".");
+    } else {
+      head(d.status === "redo" ? "سجّل النص مرة ثانية" : "سجّل هذا النص بصوتك",
+        "اقرأ النص مرة أو مرتين، ثم سجّل صوتك (دقيقة تقريباً). آخر موعد للإرسال: " + d.send_by + ".");
+    }
+  }
+
+  function setAudio(b) {
+    blob = b;
+    $("recPlay").src = URL.createObjectURL(b);
+    $("recReady").hidden = false;
+    $("recStart").textContent = "سجّل من جديد";
+    say("اسمع تسجيلك، ثم أرسله. لا حاجة لأن يكون مثالياً.");
+  }
+  function recording(on) {
+    $("recStart").hidden = on; $("recStop").hidden = !on;
+    $("recTime").classList.toggle("on", on);
+  }
+  function tick() {
+    var s = Math.floor((Date.now() - started) / 1000);
+    $("recTime").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    if (s >= MAX_SECONDS) stop();
+  }
+  function stop() { if (recorder && recorder.state !== "inactive") recorder.stop(); }
+
+  $("recStart").addEventListener("click", function () {
+    if (!navigator.mediaDevices || !window.MediaRecorder) return say("متصفحك لا يدعم التسجيل. اختر ملفاً صوتياً من جهازك.", true);
+    say("");
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      var chunks = [];
+      stream = s;
+      recorder = new MediaRecorder(s);
+      recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = function () {
+        clearInterval(timer); recording(false);
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        setAudio(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
+      };
+      $("recReady").hidden = true;
+      recorder.start(); started = Date.now(); recording(true); tick();
+      timer = setInterval(tick, 250);
+    }).catch(function () { say("لم نستطع فتح الميكروفون. اسمح للمتصفح باستعماله، أو اختر ملفاً صوتياً من جهازك.", true); });
+  });
+  $("recStop").addEventListener("click", stop);
+  $("recFile").addEventListener("change", function () { if (this.files[0]) setAudio(this.files[0]); });
+
+  $("recSend").addEventListener("click", function () {
+    var btn = this;
+    if (!blob) return;
+    if (blob.size > 10 * 1024 * 1024) return say("الملف كبير. سجّل دقيقة واحدة فقط.", true);
+    btn.disabled = true; $("recStart").disabled = true; say("جارِ الإرسال، لا تغلق الصفحة...");
+    fetch(API + "/recording/upload?t=" + encodeURIComponent(token), { method: "POST", headers: { "Content-Type": blob.type || "audio/webm" }, body: blob })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (d.ok) { say(""); return load(); }
+        btn.disabled = false; $("recStart").disabled = false;
+        say({ already_sent: "وصلنا تسجيلك من قبل.", closed: "انتهى موعد الإرسال.", bad_type: "هذا النوع من الملفات غير مدعوم. سجّل من الصفحة نفسها.",
+          too_big: "الملف كبير. سجّل دقيقة واحدة فقط.", empty: "التسجيل فارغ. حاول مرة أخرى." }[d.error] || "لم يصل التسجيل. حاول مرة أخرى.", true);
+      }).catch(function () {
+        btn.disabled = false; $("recStart").disabled = false;
+        say("انقطع الاتصال ولم يصل التسجيل. اضغط «أرسل» مرة أخرى.", true);
+      });
+  });
+
+  function load() {
+    return fetch(API + "/recording/info?t=" + encodeURIComponent(token)).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error || !d.text) return head("الرابط غير صالح", "افتح الرابط من الرسالة التي وصلتك، أو راسلنا على noor@masterenglish.me.");
+      show(d);
+    }).catch(function () { head("تعذّر التحميل", "تأكد من اتصالك بالإنترنت، ثم أعد فتح الصفحة."); });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
