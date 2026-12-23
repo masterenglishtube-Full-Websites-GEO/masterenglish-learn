@@ -21,7 +21,7 @@
   .pace-form { background: var(--paper-soft); border-radius: var(--radius); padding: 26px 28px; margin-top: 30px; }
   .pace-form label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 6px; }
   .pace-form input, .pace-form textarea { width: 100%; padding: 11px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body); margin-bottom: 16px; }
-  #paceResult { font-size: 14px; margin-top: 12px; }
+  #paceResult { font-size: 16px; font-weight: 700; line-height: 1.8; margin-top: 14px; }
   .pace-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 34px 0; }
   @media (max-width: 560px) { .pace-pillars { grid-template-columns: 1fr; } }
   .pace-pillar { background: var(--paper-soft); border-radius: var(--radius); padding: 20px 22px; }
@@ -623,7 +623,7 @@
     resultEl.textContent = "";
 
     if (!name || !email || !email.includes("@") || !country || !role || !challenge) {
-      resultEl.style.color = "#b23b3b";
+      resultEl.style.color = "#ffb4a8";
       resultEl.textContent = "الرجاء تعبئة جميع الحقول المطلوبة.";
       return;
     }
@@ -640,18 +640,18 @@
       });
       const data = await res.json();
       if (res.status === 429 && data.error === "already_applied") {
-        resultEl.style.color = "#1f7a5c";
+        resultEl.style.color = "#8fe3bf";
         resultEl.textContent = "وصلنا طلبك من قبل، وستتواصل معك نور قريباً. لإضافة أي تفاصيل راسلها على noor@masterenglish.me";
         btn.textContent = "تم الإرسال ✓";
         return;
       }
       if (!res.ok || !data.ok) throw new Error("failed");
       track("pace_submit");
-      resultEl.style.color = "#1f7a5c";
+      resultEl.style.color = "#8fe3bf";
       resultEl.textContent = "تم استلام طلبك. ستراجعه نور شخصياً وتتواصل معك إذا كان البرنامج مناسباً لوضعك.";
       btn.textContent = "تم الإرسال ✓";
     } catch (e) {
-      resultEl.style.color = "#b23b3b";
+      resultEl.style.color = "#ffb4a8";
       resultEl.textContent = "حدث خطأ، حاول مرة أخرى أو راسلنا على noor@masterenglish.me";
       btn.disabled = false;
       btn.textContent = "إرسال الطلب";
