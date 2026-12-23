@@ -396,10 +396,10 @@
     });
     lessons += '</ol>';
 
-    var course = '<h2>ماذا في الكورس</h2><p>٨ أسابيع مبنية لجدول عمل مزدحم: كل أربعاء من ١٦ ديسمبر درس مركّز (أقل من ٢٠ دقيقة، بلا حشو نظري)، ومعه تدريب بصوتك على مواقف اجتماع حقيقية. من نفس منهج التدريب الفردي للمدراء. الشرح بالعربية، والأمثلة بالإنجليزية.</p>' +
+    var course = '<h2>ماذا في الكورس</h2><p>٨ أسابيع مبنية لجدول عمل مزدحم: كل أسبوع درس مركّز (أقل من ٢٠ دقيقة، بلا حشو نظري)، ومعه تدريب بصوتك على مواقف اجتماع حقيقية. من نفس منهج التدريب الفردي للمدراء. الشرح بالعربية، والأمثلة بالإنجليزية.</p>' +
       '<p><strong>لكل من ينضم:</strong> نُعدّ لك دليلاً مكتوباً عن مجالك ومواقفك، وأوامر ChatGPT مفصّلة عليك. ولهذا كانت الأسئلة أولاً: أجوبتك محفوظة، ومنها نبني دليلك إن انضممت.</p>';
-    var close = '<div class="close">' + g("ادخل", "ادخلي") + ' ٢٠٢٧ وقد بدأت.</div>' +
-      '<p style="margin-top:18px"><a class="qz-btn" style="display:inline-block;text-decoration:none" href="' + COURSE_URL + '?utm_source=questionnaire&utm_medium=result&utm_campaign=live-2026-12-04">تفاصيل الكورس والانضمام</a></p>';
+    var close = '<div class="close">' + g("التسجيل مغلق الآن. اترك بريدك في قائمة الانتظار، ونراسلك حين يفتح.", "التسجيل مغلق الآن. اتركي بريدكِ في قائمة الانتظار، ونراسلكِ حين يفتح.") + '</div>' +
+      '<p style="margin-top:18px"><a class="qz-btn" style="display:inline-block;text-decoration:none" href="' + COURSE_URL + '?utm_source=questionnaire&utm_medium=result&utm_campaign=live-2026-12-04#waitlist">انضم إلى قائمة الانتظار</a></p>';
 
     if (band !== "not_yet") {
       R.innerHTML = '<h1>' + title + '، هذا ما يحدث في اجتماعاتك</h1>' + diag +
@@ -410,7 +410,7 @@
         '<p><a class="qz-btn qz-back" style="display:inline-block;text-decoration:none" href="courses.html">كورسات الأساسيات</a></p>' +
         '<p>البداية من الأساسيات ليست تأخيراً، بل أسرع طريق إلى اجتماعات واثقة بدون إحباط.</p>' +
         '<p style="margin-top:22px">والقرار ' + g("قرارك", "قراركِ") + '.</p>' +
-        '<button class="qz-btn" id="anyway">أريد الانضمام رغم ذلك</button><div id="anywayBox"></div>';
+        '<button class="qz-btn" id="anyway">أريد قائمة الانتظار رغم ذلك</button><div id="anywayBox"></div>';
       document.getElementById("anyway").onclick = function () {
         document.getElementById("anywayBox").innerHTML =
           '<label class="qz-confirm"><input type="checkbox" id="ack"><span>أفهم أن الكورس مبني لمستوى B1 فما فوق، وأن الشرح بالعربية والأمثلة بالإنجليزية، وأختار الانضمام.</span></label>' +

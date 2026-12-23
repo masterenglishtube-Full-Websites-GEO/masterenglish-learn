@@ -20,13 +20,6 @@
  "brand": {
   "@type": "Brand",
   "name": "Master English أتقن الإنجليزية"
- },
- "offers": {
-  "@type": "Offer",
-  "price": "500",
-  "priceCurrency": "USD",
-  "url": "https://www.masterenglish.me/products/executive-english-core.html",
-  "availability": "https://schema.org/PreOrder"
  }
 }
 </script>
@@ -77,10 +70,10 @@
   },
   {
    "@type": "Question",
-   "name": "متى يبدأ الكورس؟",
+   "name": "متى يفتح التسجيل من جديد؟",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "الدرس الأول يصدر الأربعاء ١٦ ديسمبر ٢٠٢٦، ثم درس كل أربعاء."
+    "text": "التسجيل مغلق الآن، ولم نحدد موعد فتحه بعد. انضم إلى قائمة الانتظار ونراسلك حين يفتح."
    }
   },
   {
@@ -88,7 +81,7 @@
    "name": "هل يمكن لشركتي أن تدفع عني أو عن فريق؟",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "نعم. راسلنا من صفحة التواصل وسنرسل لك فاتورة باسم الشركة."
+    "text": "نعم. حين يفتح التسجيل نرسل فاتورة باسم الشركة. انضم إلى قائمة الانتظار، واكتب أن شركتك ستدفع."
    }
   }
  ]
@@ -111,17 +104,35 @@
 <main>
   <section class="article-hero">
     <div class="wrap">
-      <span class="eyebrow">٨ دروس · الشرح بالعربية والأمثلة بالإنجليزية</span>
+      <span class="eyebrow">التسجيل مغلق الآن · قائمة الانتظار مفتوحة</span>
       <h1>تتقن عملك وتعرف الجواب. فلماذا تتوقف حين تتكلم بالإنجليزية؟</h1>
       <p class="lead" style="margin-top:12px;">Executive English Core: ثمانية دروس قصيرة تعلّمك كيف تتكلم بهدوء وثقة في الاجتماعات، وتقول لا بدون صدام، وتعرض أمام الإدارة. من نفس منهج برنامج نور الفردي للمدراء.</p>
       <div class="trust-line">
         <img width="26" height="26" src="../assets/images/avatar-96.jpg" alt="نور">
         <span><strong>مع نور</strong> · مؤسسة أتقن الإنجليزية منذ ٢٠١٦ · مدرّبة برنامج PACE للمدراء والتنفيذيين</span>
       </div>
+      <div class="mo-hero-buy"><a class="btn btn-primary" href="#waitlist">انضم إلى قائمة الانتظار</a><span>نراسلك حين يفتح التسجيل</span></div>
     </div>
   </section>
 
   <section class="article-body">
+    <div class="wrap">
+      <div class="prose">
+        <div class="article-cta" id="waitlist" style="margin:8px 0 40px;">
+          <h3>انضم إلى قائمة الانتظار</h3>
+          <p>التسجيل في Executive English Core مغلق الآن. اترك بريدك، ونراسلك حين نفتحه من جديد.</p>
+          <form id="waitlistForm">
+            <label for="waitlistEmail" style="display:block; font-weight:700; margin-bottom:8px;">بريدك الإلكتروني</label>
+            <input type="email" id="waitlistEmail" required maxlength="200" dir="ltr" autocomplete="email" placeholder="example@email.com" style="width:100%; max-width:340px; padding:12px 16px; border:1px solid var(--border); border-radius:var(--radius-sm); font-family:var(--font-body); font-size:16px; margin-bottom:14px; background:var(--paper); color:var(--ink);">
+            <label for="waitlistSituation" style="display:block; font-weight:700; margin-bottom:8px;">ما الموقف الذي تتوقف فيه بالإنجليزية؟ (اختياري)</label>
+            <textarea id="waitlistSituation" rows="3" maxlength="600" placeholder="مثلاً: حين يسألني المدير سؤالاً مفاجئاً في الاجتماع" style="width:100%; max-width:340px; padding:12px 16px; border:1px solid var(--border); border-radius:var(--radius-sm); font-family:var(--font-body); font-size:16px; margin-bottom:14px; background:var(--paper); color:var(--ink);"></textarea>
+            <br>
+            <button type="submit" class="btn btn-primary btn-lg">أضفني إلى القائمة</button>
+          </form>
+          <p id="waitlistStatus" role="status" style="margin-top:12px;"></p>
+        </div>
+      </div>
+    </div>
     <div class="content-section tint-accent">
       <div class="wrap">
         <div class="prose">
@@ -186,8 +197,8 @@
     <div class="content-section">
       <div class="wrap">
         <div class="prose">
-          <h2>متى يبدأ وماذا يصلك</h2>
-          <p>الدرس الأول يصدر الأربعاء ١٦ ديسمبر ٢٠٢٦، ثم درس كل أربعاء، فتدخل ٢٠٢٧ وقد بدأت.</p>
+          <h2>متى يفتح التسجيل وماذا يصلك</h2>
+          <p>التسجيل مغلق الآن. حين نفتحه من جديد، نراسل قائمة الانتظار.</p>
           <p>ما يحصل عليه كل من ينضم:</p>
           <ul>
             <li><strong>دليل شخصي مكتوب لك أنت:</strong> عن عملك ومجالك والمواقف التي تواجهها، ومعه الجمل التي تناسبها.</li>
@@ -225,12 +236,12 @@
               <p>لا جلسات مباشرة. هذا كورس ذاتي، وكل من ينضم يحصل على دليل شخصي وأوامر ChatGPT مبنية على عمله وموقفه. أما التدريب المباشر على موقفك أنت فهو برنامج PACE الفردي.</p>
             </div>
             <div class="faq-item">
-              <h3>متى يبدأ الكورس؟</h3>
-              <p>الدرس الأول يصدر الأربعاء ١٦ ديسمبر ٢٠٢٦، ثم درس كل أربعاء.</p>
+              <h3>متى يفتح التسجيل من جديد؟</h3>
+              <p>التسجيل مغلق الآن، ولم نحدد موعد فتحه بعد. انضم إلى قائمة الانتظار ونراسلك حين يفتح.</p>
             </div>
             <div class="faq-item">
               <h3>هل يمكن لشركتي أن تدفع عني أو عن فريق؟</h3>
-              <p>نعم. راسلنا من صفحة التواصل وسنرسل لك فاتورة باسم الشركة.</p>
+              <p>نعم. حين يفتح التسجيل نرسل فاتورة باسم الشركة. انضم إلى قائمة الانتظار، واكتب أن شركتك ستدفع.</p>
             </div>
           </div>
         </div>
@@ -238,21 +249,8 @@
     </div>
 
     <div class="wrap">
-      <div class="prose">
-        <div class="article-cta" data-price-slug="executive-english-core" style="margin-top:40px;">
-          <h3>انضم إلى Executive English Core</h3>
-          <p>٨ دروس، وتدريب مع كل درس.</p>
-          <p class="price-line">الاستثمار: ٥٠٠ دولار</p>
-          <p style="font-size:14px;">أو على دفعتين، ٢٧٥ دولاراً الآن و٢٧٥ دولاراً يوم ١٣ يناير: <a href="executive-english-core-split.html">الدفع على دفعتين</a></p>
-          <div id="checkoutStep1">
-            <label for="checkoutEmail" style="display:block; font-weight:700; margin-bottom:8px;">أدخل بريدك الإلكتروني لتبدأ</label>
-            <input type="email" id="checkoutEmail" required placeholder="example@email.com" style="width:100%; max-width:340px; padding:12px 16px; border:1px solid var(--border); border-radius:var(--radius-sm); font-family:var(--font-body); font-size:15px; margin-bottom:14px; background:var(--paper);">
-            <br>
-            <button type="button" id="checkoutStartBtn" class="btn btn-primary btn-lg">ابدأ الآن</button>
-            <p id="checkoutError" style="color:#b23b3b; font-size:14px; margin-top:10px;"></p>
-          </div>
-          <div id="checkoutMount" style="display:none; margin-top:20px;"></div>
-        </div>
+      <div class="prose" style="text-align:center; padding:32px 0;">
+        <a class="btn btn-primary btn-lg" href="#waitlist">انضم إلى قائمة الانتظار</a>
       </div>
     </div>
   </section>
@@ -315,6 +313,6 @@
 <script src="../assets/js/contact-widget.js?v=2026122201"></script>
 <script src="../assets/js/help-bot.js?v=2026122201"></script>
 <script src="../assets/js/newsletter.js?v=2026122201"></script>
-<script src="../assets/js/checkout.js?v=2026122302"></script>
+<script src="../assets/js/waitlist.js?v=2026122303"></script>
 </body>
 </html>
