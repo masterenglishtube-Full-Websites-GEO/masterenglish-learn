@@ -24,7 +24,7 @@
     const holder = document.createElement("div");
     holder.className = "pay-holder";
     holder.hidden = true;
-    holder.innerHTML = `<div class="pay-wait"><b>نفتح نموذج الدفع الآمن...</b><span>إذا لم يظهر، حدّث الصفحة أو راسل noor@masterenglish.me</span></div>`;
+    holder.innerHTML = `<div class="pay-wait"><b>نفتح نموذج البطاقة الآمن...</b><span>إذا لم يظهر، حدّث الصفحة أو راسل noor@masterenglish.me</span></div>`;
     mount.before(holder);
     holder.appendChild(mount);
     const showForm = (on) => { holder.hidden = !on; step1.style.display = on ? "none" : ""; mount.style.display = on ? "block" : "none"; block.classList.toggle("checkout-open", on); };
@@ -79,11 +79,11 @@
         <dt>Cardholder name</dt><dd>الاسم كما هو مكتوب على البطاقة</dd><dt>Country or region</dt><dd>بلد البطاقة</dd><dt>Pay</dt><dd>ادفع</dd></dl></details>`);
       holder.insertAdjacentHTML("afterend", `<div class="pay-help"><span>🔒 الدفع عبر Stripe، ولا نرى رقم بطاقتك</span>
         <span>إذا لم تنجح بطاقتك: جرّب بطاقة أخرى، أو تأكد أنها مفعّلة للشراء من الإنترنت ومن خارج بلدك، أو راسل <a href="mailto:noor@masterenglish.me">noor@masterenglish.me</a> ونساعدك.</span></div>
-        <div class="pay-why"><b>لن تشتري اليوم؟ ما الذي يوقفك؟</b><div>
-        <button type="button" data-why="price">السعر</button><button type="button" data-why="card">البطاقة أو طريقة الدفع</button>
-        <button type="button" data-why="fit">لست متأكداً أنه يناسبني</button><button type="button" data-why="later">ليس الآن</button></div><p role="status"></p></div>`);
+        <div class="pay-why"><b>تريد أن تبدأ، وشيء ما يوقفك؟ أخبرنا بضغطة</b><div>
+        <button type="button" data-why="price">الاستثمار كبير عليّ الآن</button><button type="button" data-why="card">بطاقتي لا تعمل، أو ليس لدي بطاقة</button>
+        <button type="button" data-why="fit">لست متأكداً أنه يناسبني</button><button type="button" data-why="later">أحتاج وقتاً لأفكر</button></div><p role="status"></p></div>`);
       const answers = {
-        price: `مفهوم. تستطيع أن تكمل مجاناً مع <a href="${siteRoot}paths/index.html">مسارات التعلّم</a>.`,
+        price: `مفهوم. ابدأ اليوم مجاناً مع <a href="${siteRoot}paths/index.html">مسارات التعلّم</a>، وكل يوم تتدرب فيه استثمار في نفسك.`,
         card: `جرّب بطاقة فيزا أو ماستركارد مفعّلة للشراء من الإنترنت ومن خارج بلدك. إذا لم تنجح، راسل <a href="mailto:noor@masterenglish.me">noor@masterenglish.me</a> واذكر بلدك.`,
         fit: `<a href="${siteRoot}placement-test.html">اختبار المستوى المجاني</a> يقترح لك الكورس الأنسب من إجاباتك.`,
         later: "خذ وقتك. شكراً لأنك أخبرتنا.",
@@ -158,7 +158,7 @@
       } catch (e) {
         errorEl.textContent = "حدث خطأ أثناء تحضير الدفع. حاول مرة أخرى أو راسلنا على noor@masterenglish.me";
         startBtn.disabled = false;
-        startBtn.textContent = "المتابعة للدفع";
+        startBtn.textContent = "ابدأ الآن";
       }
     });
   });

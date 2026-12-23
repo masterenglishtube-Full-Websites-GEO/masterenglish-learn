@@ -183,7 +183,9 @@
     if (!m || !block) return;
     const c = COURSES[m[1]];
     const price = c ? `${c.price}$` : ((block.querySelector(".price-line") || {}).textContent || "").trim();
-    const name = c ? c.name : ((document.querySelector("main h1") || {}).textContent || "").split(":")[0];
+    const name = c ? c.name : "Executive English Core"; // the only course pages outside COURSES
+    const once = m[1].endsWith("-split") ? "على دفعتين" : "استثمار لمرة واحدة";
+    const access = c ? " · وصول فوري مدى الحياة" : ""; // Executive English Core opens on its own date
     const go = (where) => {
       track("offer_click", "buy_shortcut:" + where + ":" + m[1]);
       document.dispatchEvent(new Event("me:buy")); // checkout.js starts building Stripe's form now
@@ -194,7 +196,7 @@
     if (hero) {
       const h = document.createElement("div");
       h.className = "mo-hero-buy";
-      h.innerHTML = `<button type="button" class="btn btn-primary">ابدأ الآن · ${esc(price)}</button><span>دفعة واحدة · وصول فوري مدى الحياة</span>`;
+      h.innerHTML = `<button type="button" class="btn btn-primary">ابدأ الآن · ${esc(price)}</button><span>${once}${access}</span>`;
       h.querySelector("button").addEventListener("click", () => go("hero"));
       hero.appendChild(h);
     }
@@ -205,13 +207,13 @@
       if (!at) return;
       const box = document.createElement("div");
       box.className = "mo-mid-buy";
-      box.innerHTML = `<div><b>${k ? "مقتنع؟ ابدأ اليوم" : "جاهز تبدأ؟"}</b><span>«${esc(name)}» · ${esc(price)} مرة واحدة</span></div><button type="button" class="btn btn-primary">ابدأ الآن</button>`;
+      box.innerHTML = `<div><b>${k ? "استثمر في نفسك اليوم" : "جاهز لتبدأ؟"}</b><span>«${esc(name)}» · ${esc(price)} · ${once}</span></div><button type="button" class="btn btn-primary">ابدأ الآن</button>`;
       box.querySelector("button").addEventListener("click", () => go(k ? "mid2" : "mid1"));
       at.insertAdjacentElement("beforebegin", box);
     });
     const bar = document.createElement("div");
     bar.className = "mo-sticky-buy";
-    bar.innerHTML = `<div><b>${esc(name)}</b><span>${esc(price)} · دفعة واحدة · وصول مدى الحياة</span></div><button type="button" class="btn btn-primary">ابدأ الآن</button>`;
+    bar.innerHTML = `<div><b>${esc(name)}</b><span>${esc(price)} · ${once}${access}</span></div><button type="button" class="btn btn-primary">ابدأ الآن</button>`;
     bar.querySelector("button").addEventListener("click", () => go("sticky"));
     document.body.appendChild(bar);
     document.body.classList.add("has-sticky-buy");

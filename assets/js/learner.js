@@ -194,7 +194,11 @@
 
   // Article, lesson or guide read = 60% scrolled after at least 25 seconds on the page.
   const isArticle = /\/(articles|lessons|guides)\/(?!index)[^/]+\.html$/.test(location.pathname);
-  const pageTitle = (document.querySelector("h1") || {}).textContent || document.title;
+  // Course pages open with a question, so their name comes from the breadcrumb (or the page title).
+  const crumb = document.querySelector(".article-hero .breadcrumb");
+  const pageTitle = location.pathname.includes("/products/")
+    ? (crumb ? crumb.textContent.split("←").pop() : document.title.split("|")[0])
+    : (document.querySelector("h1") || {}).textContent || document.title;
   if (isArticle || /\/(products|paths|topics|lessons|guides)\//.test(location.pathname)) {
     state.last = { path: location.pathname, title: pageTitle.trim().slice(0, 160), ts: Date.now() };
     store.set(KEY, JSON.stringify(state));
