@@ -251,3 +251,72 @@
     checkLoginState();
   });
 })();
+
+// Full-inbox notice (Noor, 2026-12-25): someone whose email bounces because it is full, but who still
+// visits the site, is told here, since no email can reach them. Asked once per visit (POST /mail/status);
+// "later" hides it for 3 days, "I emptied it" switches Noor's emails back on.
+(function () {
+  const API = "https://soft-wave-c3e8-masterenglish-fulfillment.masterenglishtube.workers.dev";
+  const get = (s, k) => { try { return s.getItem(k); } catch (e) { return null; } };
+  const set = (s, k, v) => { try { s.setItem(k, v); } catch (e) {} };
+  const token = get(localStorage, "me_auth_token"), vid = get(localStorage, "me_vid");
+  if (!token && !vid) return; // first visit: nobody we know
+  if (Number(get(localStorage, "me_inbox_later")) > Date.now()) return;
+
+  const ask = (extra) => fetch(API + "/mail/status", {
+    method: "POST",
+    headers: Object.assign({ "Content-Type": "application/json" }, token ? { Authorization: "Bearer " + token } : {}),
+    body: JSON.stringify(Object.assign({ visitor_id: vid }, extra)),
+  }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+
+  function show(d) {
+    const header = document.getElementById("siteHeader");
+    if (!header || document.getElementById("meInbox")) return;
+    const box = document.createElement("section");
+    box.id = "meInbox";
+    box.dir = "rtl";
+    box.setAttribute("aria-label", "تنبيه عن بريدك");
+    box.innerHTML = `<style>
+      #meInbox{background:#fff3d4;border-bottom:2px solid #f4b82e;color:#2a1c00;padding:16px 18px;font-size:16px;line-height:1.8}
+      #meInbox .in{max-width:900px;margin:0 auto}
+      #meInbox strong{display:block;font-size:18px}
+      #meInbox p{margin:4px 0 12px}
+      #meInbox bdi{font-weight:700}
+      #meInbox .row{display:flex;flex-wrap:wrap;gap:10px}
+      #meInbox a,#meInbox button{font:inherit;font-weight:700;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;border:1px solid #2a1c00;background:none;color:#2a1c00;text-decoration:none}
+      #meInbox .main{background:#2a1c00;color:#fff}
+      #meInbox button.later{border-color:transparent;text-decoration:underline}
+    </style><div class="in"><strong>حاولت أن أراسلك، لكن رسائلي لا تصل إليك</strong>
+      <p>يبدو أن مساحة بريدك <bdi class="who" dir="ltr"></bdi> ممتلئة. أفرغ جزءاً منها لتصلك دروسي من جديد: احذف الرسائل القديمة والملفات الكبيرة، ثم أفرغ سلة المهملات.<span class="g"></span><br>نور</p>
+      <div class="row"><a class="main" target="_blank" rel="noopener" href="https://one.google.com/storage">افتح مساحة التخزين</a><button type="button" class="done">أفرغت بريدي</button><button type="button" class="later">لاحقاً</button></div></div>`;
+    box.querySelector(".who").textContent = d.hint || "";
+    if (d.gmail) box.querySelector(".g").textContent = " في Gmail، الصور وملفات Google Drive تأخذ من المساحة نفسها.";
+    else { box.querySelector("a.main").remove(); box.querySelector(".done").classList.add("main"); }
+    box.querySelector(".later").addEventListener("click", () => {
+      set(localStorage, "me_inbox_later", String(Date.now() + 3 * 864e5));
+      box.remove();
+    });
+    const done = box.querySelector(".done");
+    done.addEventListener("click", () => {
+      done.disabled = true;
+      ask({ cleared: true }).then(() => {
+        set(sessionStorage, "me_inbox", "ok");
+        box.querySelector(".in").innerHTML = "<strong>شكراً! ستصلك رسائلي من جديد.</strong>";
+        setTimeout(() => box.remove(), 6000);
+      }).catch(() => { done.disabled = false; done.textContent = "لم ينجح، حاول مرة أخرى"; });
+    });
+    header.insertAdjacentElement("afterend", box);
+  }
+
+  function start() {
+    const known = get(sessionStorage, "me_inbox");
+    if (known === "ok") return;
+    if (known) { try { show(JSON.parse(known)); } catch (e) {} return; }
+    ask().then((d) => {
+      set(sessionStorage, "me_inbox", d.inbox_full ? JSON.stringify({ hint: d.hint, gmail: d.gmail }) : "ok");
+      if (d.inbox_full) show(d);
+    }).catch(() => {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
